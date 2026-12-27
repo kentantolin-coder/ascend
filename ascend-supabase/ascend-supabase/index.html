@@ -268,6 +268,10 @@ table.sets{border-collapse:separate;border-spacing:0 6px;margin-top:6px;table-la
 .restbar .num{font-size:22px;min-width:60px}
 .restbar .fill{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .25s linear}
 .subnav-wrap{grid-column:span 12}
+.facts{margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--inset)}
+.fact{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;padding:5px 0;border-top:1px solid var(--hair);font-size:13px}
+.fact.head{border-top:0;font-family:var(--display);font-weight:600}.fact.sub span{padding-left:14px;color:var(--muted)}.fact i{font-style:normal;text-align:right;color:var(--muted);font-size:11.5px}
+.microrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .glasses{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:12px}
 .glasses button{all:unset;cursor:pointer;aspect-ratio:3/4;border-radius:6px 6px 9px 9px;border:1.5px solid var(--line-hi);background:var(--field);position:relative;overflow:hidden}
 .glasses button.on{border-color:var(--cyan);background:linear-gradient(to top,var(--cyan) 0 78%,transparent 78%)}
@@ -1061,400 +1065,630 @@ function lineChart(pts,label,W=640,H=190){
 /* ================= nutrition ================= */
 /* ---- food database: per-100 g (or ml) nutrition + real serving units ---- */
 const FOOD_TEXT=`#grain Rice, grains & noodles
-White rice, cooked|kanin,steamed rice,bigas|130 2.7 28.2 0.3|cup=158;half cup=79;rice paddle scoop=120;plate (1.5 cups)=237
-Brown rice, cooked|kanin|123 2.7 25.6 1|cup=195;half cup=98
-Red rice, cooked|pulang bigas|111 2.6 23 0.9|cup=195
-Jasmine rice, cooked|kanin|129 2.7 28 0.3|cup=158
-Garlic fried rice|sinangag|170 3 28 5|cup=160;half cup=80
-Java rice|yellow rice|165 3 28 4.5|cup=160
-Chinese fried rice|yang chow|163 4.5 24 5.5|cup=170
-Quinoa, cooked||120 4.4 21.3 1.9|cup=185;half cup=93
-Rolled oats, dry|oatmeal,quaker|379 13.2 67.7 6.5|cup=81;half cup=40;tbsp=5
-Oatmeal, cooked with water|lugaw oats|71 2.5 12 1.5|cup=234
-Pasta, cooked|spaghetti noodles,macaroni|158 5.8 30.9 0.9|cup=140;half cup=70
-Whole wheat pasta, cooked||149 6 30 1.7|cup=140
-Egg noodles, cooked|miki|138 4.5 25 2.1|cup=160
-Rice noodles, cooked|bihon|108 1.8 24 0.2|cup=176
-Glass noodles, cooked|sotanghon,vermicelli|86 0.1 21 0.1|cup=140
-Instant noodles, dry|ramen,lucky me,cup noodles|448 9.5 63 17|pack=55
-Instant pancit canton, dry|lucky me canton|460 9 60 20|pack=60
-Sweet corn, boiled|mais|96 3.4 21 1.5|ear=103;cup=149
-Sweet potato, boiled|kamote,camote|76 1.4 17.7 0.1|medium=150;cup=200
-Potato, boiled|patatas|87 1.9 20 0.1|medium=170;cup=156
-Mashed potato|patatas|113 2 17 4.2|cup=210;half cup=105
-Cassava, boiled|kamoteng kahoy,balinghoy|150 1.3 36 0.3|cup=206
-Taro, boiled|gabi|142 0.5 34.6 0.1|cup=132
-Couscous, cooked||112 3.8 23 0.2|cup=157
-Corn tortilla||218 5.7 44.6 2.9|piece=26
-Flour tortilla|wrap|306 8 50 8|piece (8 in)=45;large (10 in)=70
-Granola||471 10 64 20|half cup=61;tbsp=8
-Corn flakes|cereal|357 7.5 84 0.4|cup=28
+White rice, cooked|kanin,steamed rice,bigas,plain rice|130 2.7 28.2 0.3 0.4 0.1 1|cup=158;half cup=79;rice paddle scoop=120;plate (1.5 cups)=237;extra rice=150
+Brown rice, cooked|kanin,pinawa|123 2.7 25.6 1 1.6 0.2 4|cup=195;half cup=98
+Red rice, cooked|pulang bigas|111 2.6 23 0.9 1.8 0.3 3|cup=195
+Black rice, cooked|pirurutong|130 3.5 27 1.2 2.4 0.2 3|cup=170
+Jasmine rice, cooked|kanin|129 2.7 28 0.3 0.4 0.1 1|cup=158
+Glutinous rice, cooked|malagkit,sticky rice|97 2 21 0.2 1 0.1 5|cup=174
+Garlic fried rice|sinangag|170 3 28 5 0.6 0.2 260|cup=160;half cup=80
+Java rice|yellow rice|165 3 28 4.5 0.6 0.5 300|cup=160
+Chinese fried rice|yang chow,chao fan|163 4.5 24 5.5 0.8 0.6 400|cup=170
+Bagoong rice|bagoong fried rice|180 5 27 5.5 0.6 1.5 600|cup=170
+Quinoa, cooked||120 4.4 21.3 1.9 2.8 0.9 7|cup=185;half cup=93
+Rolled oats, dry|oatmeal,quaker|379 13.2 67.7 6.5 10.1 1 6|cup=81;half cup=40;tbsp=5
+Instant oatmeal, flavored packet|quaker instant|370 9 72 6 7 25 450|packet=43
+Oatmeal, cooked with water|lugaw oats|71 2.5 12 1.5 1.7 0.3 49|cup=234
+Pasta, cooked|spaghetti noodles,macaroni|158 5.8 30.9 0.9 1.8 0.6 1|cup=140;half cup=70
+Whole wheat pasta, cooked||149 6 30 1.7 3.9 0.8 4|cup=140
+Egg noodles, cooked|miki|138 4.5 25 2.1 1.2 0.4 5|cup=160
+Rice noodles, cooked|bihon|108 1.8 24 0.2 1 0.1 19|cup=176
+Glass noodles, cooked|sotanghon,vermicelli|86 0.1 21 0.1 0.5 0 4|cup=140
+Canton noodles, cooked|miki canton,flour stick|138 4.5 25 2 1.2 0.4 120|cup=160
+Udon noodles, cooked||105 2.6 21.6 0.4 1.2 0.3 80|cup=200
+Instant noodles, dry|ramen,lucky me,payless,nissin,cup noodles|448 9.5 63 17 2.4 2.5 1700|pack=55
+Instant noodle soup, prepared|lucky me beef,lucky me chicken,mami instant|92 1.9 13 3.5 0.5 0.5 380|pack prepared=300
+Instant pancit canton, dry|lucky me canton,quickchow|460 9 60 20 2.5 7 1500|pack=60
+Cup noodles, dry|nissin cup noodles|440 9 58 19 2.5 3 1650|cup=60
+Sweet corn, boiled|mais|96 3.4 21 1.5 2.4 4.5 1|ear=103;cup=149
+Sweet potato, boiled|kamote,camote|76 1.4 17.7 0.1 2.5 5.7 27|medium=150;cup=200
+Purple yam, boiled|ube|120 1.5 28 0.2 4 0.5 9|cup=150
+Potato, boiled|patatas|87 1.9 20 0.1 1.8 0.9 4|medium=170;cup=156
+Baked potato|patatas|93 2.5 21 0.1 2.2 1.2 10|medium=173
+Mashed potato|patatas|113 2 17 4.2 1.5 1.5 320|cup=210;half cup=105
+Cassava, boiled|kamoteng kahoy,balinghoy|150 1.3 36 0.3 1.8 1.7 14|cup=206
+Taro, boiled|gabi|142 0.5 34.6 0.1 5.1 0.5 15|cup=132
+Couscous, cooked||112 3.8 23 0.2 1.4 0.1 5|cup=157
+Corn tortilla||218 5.7 44.6 2.9 6.3 0.9 45|piece=26
+Flour tortilla|wrap|306 8 50 8 3.5 2.3 600|piece (8 in)=45;large (10 in)=70
+Granola||471 10 64 20 7 24 30|half cup=61;tbsp=8
+Corn flakes|cereal,kellogg's|357 7.5 84 0.4 3.3 9.5 730|cup=28
+Chocolate cereal|koko krunch,cocoa puffs|389 6.5 82 4.5 6 34 380|cup=30
+Bran flakes cereal|all-bran|340 10 74 2.5 16 18 520|cup=30
+Muesli||365 10 66 6 7.5 20 20|half cup=55
 #bread Bread & bakery
-Pandesal|pan de sal|300 8.7 53 5|piece=30;large piece=45
-White bread|tasty,gardenia|265 9 49 3.2|slice=28
-Whole wheat bread|wheat bread|252 12.5 43 3.5|slice=32
-Ensaymada||400 8 48 19|piece=75
-Spanish bread||360 7 55 12|piece=50
-Monay||300 8 56 4|piece=60
-Pan de coco||340 7 55 10|piece=55
-Bagel, plain||257 10 50 1.6|piece=105
-Croissant||406 8.2 45.8 21|piece=57
-Hamburger bun||279 9.5 50 4.3|piece=52
-Hotdog bun||279 9.5 50 4.3|piece=44
-Pancake|hotcake|227 6.4 28 10|medium (6 in)=77;small (4 in)=38
-Waffle||291 7.9 33 14|piece=75
-Crackers|skyflakes,biskwit|430 9 70 13|pack=25;piece=6
-Chocolate cake||371 5.3 53 16|slice=95
-Glazed donut|doughnut|421 5.7 49 23|piece=60
-Blueberry muffin|muffin|377 4.4 54 16|piece=113
-Chocolate chip cookie|cookie|488 5.4 64 24|piece=16
-Mamon|sponge cake|380 7 55 14|piece=40
-Siopao asado|siopao|244 8.7 39 6.1|piece=115
-Siopao bola-bola|siopao|250 10 36 7|piece=120
-Hopia|hopia mongo|380 7 58 13|piece=40
-Cheese bread|cheese roll|330 9 48 11|piece=45
-Banana bread||326 4.3 55 10.5|slice=60
+Pandesal|pan de sal|300 8.7 53 5 2.4 6 450|piece=30;large piece=45
+Whole wheat pandesal|wheat pandesal|280 10 48 4.5 5 5 430|piece=32
+White bread|tasty,gardenia|265 9 49 3.2 2.7 5 490|slice=28
+Whole wheat bread|wheat bread|252 12.5 43 3.5 6 4.4 450|slice=32
+Ensaymada||400 8 48 19 1.5 18 260|piece=75
+Cheese ensaymada|ensaymada with cheese|420 9 46 22 1.4 17 330|piece=85
+Spanish bread||360 7 55 12 1.8 18 300|piece=50
+Monay||300 8 56 4 2 8 400|piece=60
+Pan de coco||340 7 55 10 3 18 280|piece=55
+Kababayan|muffin|380 6 55 15 1 28 240|piece=45
+Pianono|jelly roll|360 6 55 13 0.5 32 200|slice=50
+Putok|star bread|330 8 60 6 2 16 350|piece=45
+Pan de regla|pan de kalabasa|340 7 58 9 1.5 20 300|piece=55
+Ube cheese pandesal|ube pandesal|320 8 52 8 2 14 380|piece=55
+Bagel, plain||257 10 50 1.6 2.1 5 450|piece=105
+Croissant||406 8.2 45.8 21 2.6 11 470|piece=57
+Hamburger bun||279 9.5 50 4.3 2.4 6 480|piece=52
+Hotdog bun||279 9.5 50 4.3 2.4 6 480|piece=44
+Pancake|hotcake|227 6.4 28 10 0.9 6 440|medium (6 in)=77;small (4 in)=38
+Waffle||291 7.9 33 14 1.4 6 510|piece=75
+Crackers|skyflakes,biskwit,fita|430 9 70 13 2.6 6 800|pack=25;piece=6
+Chocolate cake||371 5.3 53 16 1.9 36 330|slice=95
+Glazed donut|doughnut,krispy kreme|421 5.7 49 23 1.3 23 320|piece=60
+Chocolate frosted donut|doughnut,dunkin|450 5 52 25 1.6 27 330|piece=70
+Blueberry muffin|muffin|377 4.4 54 16 1.4 30 330|piece=113
+Chocolate chip cookie|cookie|488 5.4 64 24 2.4 36 330|piece=16
+Mamon|sponge cake,goldilocks mamon|380 7 55 14 0.5 32 220|piece=40
+Siopao asado|siopao|244 8.7 39 6.1 1.2 11 410|piece=115
+Siopao bola-bola|siopao|250 10 36 7 1.2 9 450|piece=120
+Hopia|hopia mongo,hopia baboy|380 7 58 13 3 22 180|piece=40
+Cheese bread|cheese roll|330 9 48 11 1.5 12 420|piece=45
+Banana bread||326 4.3 55 10.5 1.1 30 300|slice=60
+Cinnamon roll||400 6 54 18 1.6 25 380|piece=90
+Brazo de mercedes||330 6 50 12 0 42 120|slice=70
+Egg pie||270 6 33 13 0.5 18 220|slice=100
+Empanada, chicken|empanada|300 9 30 16 1.5 3 420|piece=90
+Garlic bread||350 8 42 17 2 3 520|slice=30
 #filipino Filipino dishes (ulam)
-Chicken adobo|adobong manok|200 17.3 2.7 13.3|serving=150;cup=200;piece=100
-Pork adobo|adobong baboy|267 16 2.7 21.3|serving=150;cup=200
-Adobong pusit|squid adobo|140 16 5 6|cup=180
-Chicken tinola|tinolang manok|73 8 2.7 3.3|bowl=300;cup=240
-Pork sinigang|sinigang na baboy|107 7.3 3.3 7|bowl=300;cup=240
-Shrimp sinigang|sinigang na hipon|50 6 3 1.5|bowl=300;cup=240
-Fish sinigang|sinigang na isda,bangus|60 7 3 2|bowl=300
-Bulalo|beef marrow soup|110 9 3 7|bowl=350
-Nilagang baka|nilaga,beef soup|85 8 4 4|bowl=350
-Kare-kare|kare kare,oxtail|190 12 7 13|cup=220;serving=200
-Lechon kawali|crispy pork belly|520 20 0 48|serving=100;piece=30
-Lechon|roast pig,lechon baboy|420 25 0 35|serving=100
-Crispy pata||450 25 1 39|serving=150
-Pork sisig|sisig|300 16 4 25|serving=150;cup=180
-Bistek tagalog|beefsteak|160 14 5 9.5|serving=200
-Beef caldereta|kaldereta|170 12 6 11|cup=220
-Pork menudo|menudo|160 10 7 10|cup=220
-Chicken afritada|afritada|140 11 6 8|cup=220
-Beef mechado|mechado|170 12 6 11|cup=220
-Pochero||120 9 8 6|cup=240
-Dinuguan|pork blood stew|190 13 3 14|cup=220
-Bicol express||260 9 5 23|cup=200
-Laing|taro leaves|180 4 8 15|cup=180
-Pinakbet|pakbet|70 2.8 6 4|cup=210
-Chopsuey|chop suey|65 3.5 6 3.3|cup=230
-Ginisang monggo|mung bean soup,munggo|95 5.5 11 3|cup=220
-Ginataang kalabasa|squash in coconut milk|90 2 9 5.5|cup=220
-Ginataang manok|chicken in coconut milk|160 11 4 11|cup=220
-Pancit canton|pansit canton|150 7 20 5|cup=200;plate=300
-Pancit bihon|pansit bihon|125 5 18 3.5|cup=175;plate=300
-Pancit palabok|palabok|150 6 22 4.5|plate=300
-Pancit malabon||160 7 22 5|plate=300
-Lomi||70 4 9 2|bowl=400
-Beef mami|mami|55 4 7 1.3|bowl=450
-Arroz caldo|lugaw with chicken|75 3.7 10.7 1.9|bowl=375;cup=240
-Plain lugaw|rice porridge,congee|50 1 11 0.1|bowl=375
-Goto|lugaw with tripe|80 4 10 2.5|bowl=375
-Champorado|chocolate rice porridge|85 1.7 16 1.7|bowl=350
-Tapsilog|tapa sinangag itlog|200 11 20 8.5|plate=350
-Tocilog|tocino sinangag itlog|230 9 27 9.5|plate=350
-Longsilog|longganisa sinangag itlog|250 8 24 13.5|plate=350
-Bangsilog|bangus sinangag itlog|200 11 20 8.5|plate=380
-Lumpiang shanghai|spring roll,lumpia|300 12 20 19|piece=20
-Fresh lumpia|lumpiang sariwa|130 4 16 6|piece=150
-Lumpiang togue|vegetable spring roll|180 4 20 9|piece=80
-Tortang talong|eggplant omelette|130 6 6 9|piece=150
-Tortang giniling|meat omelette|200 13 4 15|piece=120
-Daing na bangus|fried milkfish|200 20 0 12.7|serving=150
-Paksiw na isda|paksiw|120 18 3 4|serving=150
-Escabeche|sweet and sour fish|180 14 12 8|serving=200
-Kinilaw|kilawin,ceviche|90 15 4 1.5|cup=150
-Embutido|meatloaf|260 13 9 19|slice=50
-Tokwa't baboy|tokwa at baboy|200 14 6 13|cup=180
-Chicken inasal|inasal|210 22 2 13|leg quarter=250;serving=150
-Pork barbecue|pork bbq,inihaw|260 18 10 16|stick=60
-Isaw|grilled chicken intestine|190 18 3 12|stick=25
-Kwek-kwek|tokneneng|250 10 18 15|piece=25
-Fish balls|fishball|180 7 20 8|piece=8;stick (5 pcs)=40
-Kikiam||220 8 22 11|piece=20
-Pork siomai|siomai,shumai|200 10 15 11|piece=25
-Pork tocino|tocino|290 15 25 14|serving=100;piece=25
-Longganisa|longanisa|350 14 10 29|link=40
-Skinless longganisa||300 13 12 22|link=35
-Beef tapa|tapa|230 24 6 12|serving=100
-Tuyo, fried|dried fish|300 55 0 8|piece=12
-Dilis, fried|dried anchovies|380 60 1 14|tbsp=6;cup=40
-Shrimp paste|bagoong alamang|150 15 8 6|tbsp=18
-Balut||270 19 2.5 19|piece=70
-Halo-halo|halo halo|130 2.5 25 2.5|glass=350
+Chicken adobo|adobong manok|200 17.3 2.7 13.3 0.2 1.2 610|serving=150;cup=200;piece=100
+Pork adobo|adobong baboy|267 16 2.7 21.3 0.2 1.2 620|serving=150;cup=200
+Adobong pusit|squid adobo|140 16 5 6 0.3 1.5 650|cup=180
+Adobong sitaw|string bean adobo|85 4 7 4.5 2.5 2 420|cup=150
+Chicken tinola|tinolang manok|73 8 2.7 3.3 0.6 1.2 330|bowl=300;cup=240
+Pork sinigang|sinigang na baboy|107 7.3 3.3 7 0.9 1.4 380|bowl=300;cup=240
+Shrimp sinigang|sinigang na hipon|50 6 3 1.5 0.9 1.4 380|bowl=300;cup=240
+Fish sinigang|sinigang na isda,bangus|60 7 3 2 0.9 1.3 360|bowl=300
+Beef sinigang|sinigang na baka|100 8 3 6.5 0.9 1.3 380|bowl=300
+Sinampalukang manok|chicken tamarind soup|75 8 3 3.5 0.7 1.2 360|bowl=300
+Bulalo|beef marrow soup|110 9 3 7 0.6 1.2 340|bowl=350
+Nilagang baka|nilaga,beef soup|85 8 4 4 0.9 1.4 320|bowl=350
+Nilagang baboy|pork nilaga|95 7 4 5.5 0.9 1.4 320|bowl=350
+Sopas|chicken macaroni soup|80 4.5 9 3 0.5 2 380|bowl=300
+Batchoy|la paz batchoy|75 5 8 2.5 0.4 0.6 450|bowl=450
+Kare-kare|kare kare,oxtail|190 12 7 13 1.6 2.5 300|cup=220;serving=200
+Lechon kawali|crispy pork belly|520 20 0 48 0 0 560|serving=100;piece=30
+Lechon|roast pig,lechon baboy|420 25 0 35 0 0 520|serving=100
+Lechon belly|lechon liempo,cebu lechon|450 22 0 40 0 0 600|serving=100
+Crispy pata||450 25 1 39 0 0 600|serving=150
+Pork sisig|sisig|300 16 4 25 0.4 1.5 640|serving=150;cup=180;sizzling plate=250
+Chicken sisig|sisig manok|220 18 4 15 0.4 1.5 600|serving=150
+Bistek tagalog|beefsteak|160 14 5 9.5 0.5 2 650|serving=200
+Beef caldereta|kaldereta|170 12 6 11 1.2 2.5 480|cup=220
+Pork menudo|menudo|160 10 7 10 1.3 3 470|cup=220
+Chicken afritada|afritada|140 11 6 8 1.2 3 450|cup=220
+Pork afritada||160 10 6 10.5 1.2 3 460|cup=220
+Beef mechado|mechado|170 12 6 11 1.1 2.8 480|cup=220
+Pochero||120 9 8 6 1.5 3.5 420|cup=240
+Dinuguan|pork blood stew|190 13 3 14 0.3 1 550|cup=220
+Bicol express||260 9 5 23 1.2 2 520|cup=200
+Laing|taro leaves|180 4 8 15 3.5 1.5 480|cup=180
+Pinakbet|pakbet|70 2.8 6 4 2.2 2.5 420|cup=210
+Chopsuey|chop suey|65 3.5 6 3.3 1.8 2.2 380|cup=230
+Ginisang monggo|mung bean soup,munggo|95 5.5 11 3 3.5 1 330|cup=220
+Ginataang kalabasa|squash in coconut milk|90 2 9 5.5 1.5 3 300|cup=220
+Ginataang manok|chicken in coconut milk|160 11 4 11 0.6 1.5 380|cup=220
+Ginataang hipon|shrimp in coconut milk|150 10 4 10.5 0.5 1.5 420|cup=200
+Pancit canton|pansit canton|150 7 20 5 1.5 2.5 520|cup=200;plate=300
+Pancit bihon|pansit bihon|125 5 18 3.5 1.2 2 480|cup=175;plate=300
+Pancit palabok|palabok|150 6 22 4.5 0.8 1.5 520|plate=300
+Pancit malabon||160 7 22 5 0.8 1.5 540|plate=300
+Pancit habhab|lucban pancit|150 6 22 4.5 1.2 2 500|serving=250
+Lomi||70 4 9 2 0.4 0.7 450|bowl=400
+Beef mami|mami|55 4 7 1.3 0.4 0.6 420|bowl=450
+Arroz caldo|lugaw with chicken|75 3.7 10.7 1.9 0.3 0.3 300|bowl=375;cup=240
+Plain lugaw|rice porridge,congee|50 1 11 0.1 0.2 0 180|bowl=375
+Goto|lugaw with tripe|80 4 10 2.5 0.3 0.3 320|bowl=375
+Champorado|chocolate rice porridge|85 1.7 16 1.7 1 7 40|bowl=350
+Tapsilog|tapa sinangag itlog|200 11 20 8.5 0.5 2.5 520|plate=350
+Tocilog|tocino sinangag itlog|230 9 27 9.5 0.5 8 450|plate=350
+Longsilog|longganisa sinangag itlog|250 8 24 13.5 0.5 5 520|plate=350
+Bangsilog|bangus sinangag itlog|200 11 20 8.5 0.4 0.5 400|plate=380
+Hotsilog|hotdog sinangag itlog|240 8 24 12.5 0.5 2 560|plate=330
+Cornsilog|corned beef sinangag itlog|210 10 22 9 0.5 0.5 580|plate=350
+Spamsilog|spam sinangag itlog|250 9 22 14 0.5 1 680|plate=330
+Chicksilog|chicken sinangag itlog|220 12 22 9 0.5 0.5 420|plate=380
+Lumpiang shanghai|spring roll,lumpia|300 12 20 19 1 1.5 500|piece=20
+Fresh lumpia|lumpiang sariwa|130 4 16 6 2 5 300|piece=150
+Lumpiang togue|vegetable spring roll|180 4 20 9 2.2 2 330|piece=80
+Tortang talong|eggplant omelette|130 6 6 9 2 2.5 310|piece=150
+Tortang giniling|meat omelette|200 13 4 15 0.6 1.5 380|piece=120
+Daing na bangus|fried milkfish|200 20 0 12.7 0 0 450|serving=150
+Paksiw na isda|paksiw|120 18 3 4 0.3 1 520|serving=150
+Paksiw na lechon|lechon paksiw|300 16 10 22 0.3 8 600|cup=200
+Escabeche|sweet and sour fish|180 14 12 8 0.6 8 380|serving=200
+Sweet and sour pork||230 10 22 11.5 0.8 14 420|cup=200
+Kinilaw|kilawin,ceviche|90 15 4 1.5 0.5 2 380|cup=150
+Embutido|meatloaf|260 13 9 19 0.5 4 620|slice=50
+Tokwa't baboy|tokwa at baboy|200 14 6 13 0.8 1.5 520|cup=180
+Chicken inasal|inasal,mang inasal|210 22 2 13 0.1 1.5 520|leg quarter=250;serving=150
+Pork barbecue|pork bbq,inihaw|260 18 10 16 0.2 8 600|stick=60
+Chicken barbecue|chicken bbq|220 20 8 12 0.2 6 560|stick=70
+Isaw|grilled chicken intestine|190 18 3 12 0 2 450|stick=25
+Betamax|grilled pork blood|150 15 5 7 0 2 650|stick=30
+Kwek-kwek|tokneneng|250 10 18 15 0.4 1 350|piece=25
+Fish balls|fishball|180 7 20 8 0.3 2 600|piece=8;stick (5 pcs)=40
+Squid balls|squidball|200 7 22 9 0.3 2 650|piece=10
+Kikiam||220 8 22 11 0.4 3 650|piece=20
+Pork siomai|siomai,shumai|200 10 15 11 0.8 2 520|piece=25
+Steamed dumplings|dimsum,har gow|170 8 20 6 0.8 1 450|piece=25
+Pork tocino|tocino|290 15 25 14 0 20 700|serving=100;piece=25
+Chicken tocino||220 18 20 7 0 18 650|serving=100
+Longganisa|longanisa,vigan longganisa,lucban longganisa|350 14 10 29 0 8 900|link=40
+Skinless longganisa||300 13 12 22 0 10 850|link=35
+Beef tapa|tapa|230 24 6 12 0 4 800|serving=100
+Tuyo, fried|dried fish|300 55 0 8 0 0 3500|piece=12
+Dilis, fried|dried anchovies|380 60 1 14 0 0 2900|tbsp=6;cup=40
+Danggit, fried|dried rabbitfish|350 60 0 11 0 0 2500|piece=15
+Shrimp paste|bagoong alamang|150 15 8 6 0 5 4800|tbsp=18
+Balut||270 19 2.5 19 0 0 170|piece=70
+Penoy|duck egg|185 13 1.5 14 0 1 146|piece=70
+Halo-halo|halo halo|130 2.5 25 2.5 1 20 50|glass=350
+Pinangat|laing pinangat|160 4 9 12 3.5 1.5 450|piece=120
+Bopis||220 15 5 15 0.8 1.5 650|cup=180
+Igado||210 16 5 14 0.8 2 650|cup=180
+Papaitan||90 10 3 4 0.3 0.5 450|bowl=300
+Kilawing kambing|goat kinilaw|160 20 3 7 0.3 1 450|cup=150
+Kaldereta kambing|goat caldereta|160 13 6 9 1 2.5 480|cup=220
+Relyenong bangus|stuffed milkfish|210 16 6 13 0.6 2 480|slice=100
+Chicken curry|curry manok|150 11 6 9 1 2.5 420|cup=220
+Pork binagoongan|binagoongan|320 14 5 27 0.5 2.5 950|cup=180
+Ampalaya with egg|ginisang ampalaya|80 4.5 5 5 2 1.5 280|cup=200
+Ginisang pechay||45 2.5 4 2 1.5 1.5 300|cup=180
+Ginisang upo|bottle gourd|45 2 5 2 1 2 280|cup=200
+Ginisang sardinas|sardines with misua|120 9 7 6 0.5 1.5 550|cup=200
+Misua soup with meatballs|misua bola-bola|70 4.5 7 2.5 0.4 0.5 400|bowl=300
+Sotanghon soup|chicken sotanghon|60 4 7 1.5 0.3 0.4 420|bowl=300
+Chicken macaroni salad|macaroni salad|240 7 20 14 0.8 7 380|half cup=120
+Fried chicken, Filipino style|pritong manok,max's chicken|240 21 4 15 0.1 0 480|piece=120
+Pritong isda|fried fish|200 22 2 11 0 0 300|piece=120
+Inihaw na isda|grilled fish|140 24 0 4.5 0 0 180|piece=150
+Ensaladang talong|eggplant salad|50 1.5 8 1.5 3 4 300|cup=150
+Atchara|pickled papaya|70 0.5 17 0.1 1.5 14 450|tbsp=15;cup=150
+Ensaladang mangga|green mango salad|60 1.5 12 1 1.5 9 600|cup=150
 #merienda Filipino merienda & desserts
-Turon|banana lumpia|250 1.9 44 8.8|piece=80
-Banana cue|banana q|230 1.5 48 5|stick=100
-Camote cue|kamote cue|210 1 42 5|stick=100
-Bibingka|rice cake|230 5 38 6.5|piece=120
-Puto|steamed rice cake|225 3.8 47.5 1.3|piece=40
-Kutsinta|cuchinta|190 1 45 0.5|piece=40
-Suman|suman sa ibos|200 3 40 4|piece=80
-Biko|sticky rice cake|280 3 50 8|slice=80
-Leche flan|leche plan,flan|220 6 30 8.5|slice=80
-Ube halaya|ube jam|230 2.5 45 5|tbsp=20;half cup=100
-Maja blanca||160 1.5 25 6|slice=80
-Taho|soy pudding|70 3 13 1|cup=240
-Polvoron||500 9 60 25|piece=15
-Mango float||260 3 32 14|slice=120
-Buko pie|coconut pie|300 4 40 14|slice=120
-Sapin-sapin||210 2 40 5|slice=80
-Palitaw||200 2 40 4|piece=40
-Ginataang bilo-bilo|binignit|170 2 28 6|cup=250
-Buko salad|fruit salad|200 2.5 30 8|half cup=120
+Turon|banana lumpia|250 1.9 44 8.8 2.2 26 40|piece=80
+Banana cue|banana q|230 1.5 48 5 2 32 5|stick=100
+Camote cue|kamote cue|210 1 42 5 2.5 26 25|stick=100
+Bibingka|rice cake|230 5 38 6.5 0.8 16 220|piece=120
+Puto|steamed rice cake|225 3.8 47.5 1.3 0.5 18 140|piece=40
+Puto cheese||235 4.5 46 3 0.5 18 200|piece=45
+Kutsinta|cuchinta|190 1 45 0.5 0.4 20 30|piece=40
+Suman|suman sa ibos|200 3 40 4 1 6 40|piece=80
+Biko|sticky rice cake|280 3 50 8 1 28 40|slice=80
+Leche flan|leche plan,flan|220 6 30 8.5 0 29 90|slice=80
+Ube halaya|ube jam|230 2.5 45 5 2 32 60|tbsp=20;half cup=100
+Maja blanca||160 1.5 25 6 0.8 15 60|slice=80
+Taho|soy pudding|70 3 13 1 0.4 11 10|cup=240
+Polvoron||500 9 60 25 1.5 35 120|piece=15
+Mango float||260 3 32 14 1 24 90|slice=120
+Buko pie|coconut pie|300 4 40 14 2.5 18 200|slice=120
+Sapin-sapin||210 2 40 5 1 20 40|slice=80
+Palitaw||200 2 40 4 1.5 12 20|piece=40
+Ginataang bilo-bilo|binignit|170 2 28 6 1.5 14 40|cup=250
+Buko salad|fruit salad|200 2.5 30 8 1 26 60|half cup=120
+Cassava cake||280 3 45 10 1.5 26 90|slice=100
+Pichi-pichi||220 1 50 2 1.5 22 30|piece=30
+Espasol||330 4 70 4 1 22 30|piece=30
+Kalamay||320 2 65 6 1 38 20|piece=40
+Puto bumbong||230 3 48 3 1.5 18 50|serving=100
+Carioca|karioka|380 3 52 18 1.5 22 30|stick (3 pcs)=75
+Maruya|banana fritters|260 3 38 11 2 16 120|piece=70
+Buchi|sesame balls|330 6 50 12 2 18 40|piece=40
+Yema||400 6 65 13 0 60 90|piece=10
+Pastillas de leche|pastillas|400 9 70 9 0 68 140|piece=10
+Silvanas||520 7 45 35 1 35 120|piece=25
+Sans rival||520 8 40 37 2 32 100|slice=60
+Ube cake||330 5 48 13 1 32 250|slice=90
+Mango graham shake||100 2 18 2.5 1 15 50|glass=400
+Sago't gulaman|sago at gulaman|50 0 13 0 0.2 12 5|glass=350
+Buko pandan||190 2 26 9 0.8 20 50|half cup=120
+Crema de fruta||260 4 35 12 0.5 25 120|slice=100
+Mais con yelo|corn with milk and ice|110 2.5 22 2 1 16 40|glass=300
+Ginumis||100 1 20 2 0.5 16 20|glass=300
+Peanut brittle|panutsa,bandi|500 12 60 25 3 45 20|piece=25
+Otap||470 6 64 21 1.5 25 220|piece=8
+Piaya|piaya muscovado|380 5 65 11 2 30 120|piece=45
+Barquillos||430 6 80 9 1 45 100|piece=5
 #meat Pork & beef
-Pork chop, grilled|porkchop|231 26 0 14|piece=120
-Pork belly, raw|liempo|518 9.3 0 53|serving=100
-Grilled pork belly|inihaw na liempo|420 18 0 38|serving=100;slice=40
-Pork tenderloin, cooked|lomo|143 26 0 3.5|serving=100
-Ground pork, cooked|giniling|297 26 0 21|cup=140;serving=100
-Pork giniling guisado|giniling|220 15 6 15|cup=200
-Lean ground beef, cooked|giniling na baka|217 26 0 12|serving=100;patty=85
-Beef sirloin, grilled|steak|201 30 0 8|serving=100;steak=200
-Beef brisket, cooked||291 23 0 21|serving=100
-Corned beef, canned|carne norte|250 27 0 15|half can=105;tbsp=15
-Bacon, cooked||541 37 1.4 42|slice=8
-Ham, sliced|hamon|145 21 1.5 6|slice=28
-Hotdog|hot dog,sausage|290 10 4 26|piece=45;jumbo=75
-Luncheon meat|spam,maling|315 13 4 27|slice=56;can=340
-Vienna sausage||230 10 3 20|piece=16
-Chorizo||455 24 2 38|link=60
-Meatballs|bola-bola|240 14 8 17|piece=30
+Pork chop, grilled|porkchop|231 26 0 14 0 0 62|piece=120
+Fried pork chop|porkchop|260 24 4 16 0.2 0 350|piece=120
+Pork belly, raw|liempo|518 9.3 0 53 0 0 32|serving=100
+Grilled pork belly|inihaw na liempo|420 18 0 38 0 0 400|serving=100;slice=40
+Pork tenderloin, cooked|lomo|143 26 0 3.5 0 0 57|serving=100
+Ground pork, cooked|giniling|297 26 0 21 0 0 73|cup=140;serving=100
+Pork giniling guisado|giniling|220 15 6 15 1 2 420|cup=200
+Pork ribs, barbecued|spare ribs|290 21 8 19 0.2 7 520|rib=50;serving=150
+Lean ground beef, cooked|giniling na baka|217 26 0 12 0 0 76|serving=100;patty=85
+Beef sirloin, grilled|steak|201 30 0 8 0 0 60|serving=100;steak=200
+Ribeye steak, grilled|steak|290 24 0 21 0 0 58|steak=250;serving=100
+Beef brisket, cooked||291 23 0 21 0 0 65|serving=100
+Beef tapa, homemade|tapa|230 24 6 12 0 4 800|serving=100
+Corned beef, canned|carne norte,purefoods,argentina|250 27 0 15 0 0 900|half can=105;tbsp=15
+Bacon, cooked||541 37 1.4 42 0 0 1700|slice=8
+Ham, sliced|hamon|145 21 1.5 6 0 1.5 1200|slice=28
+Christmas ham, glazed|hamon,fiesta ham|240 18 12 13 0 11 1300|slice=60
+Hotdog|hot dog,sausage,tender juicy|290 10 4 26 0 2 950|piece=45;jumbo=75
+Luncheon meat|spam,maling,ma ling|315 13 4 27 0 1 1300|slice=56;can=340
+Vienna sausage||230 10 3 20 0 1 900|piece=16
+Chorizo|chorizo de bilbao|455 24 2 38 0 1 1240|link=60
+Meatballs|bola-bola|240 14 8 17 0.5 1.5 450|piece=30
+Beef burger patty|burger patty|260 17 4 20 0.2 0.5 450|patty=60
+Lamb chop, grilled||282 25 0 20 0 0 75|chop=80
 #poultry Chicken & poultry
-Chicken breast, skinless, cooked|manok,dibdib|165 31 0 3.6|half breast=172;serving=100;cup diced=140
-Chicken thigh, skinless, cooked|manok,hita|209 26 0 10.9|thigh=95
-Chicken thigh with skin, cooked|manok|229 23 0 15|thigh=110
-Chicken drumstick with skin, cooked|manok,drumstick|216 27 0 11.2|drumstick=95
-Chicken wing with skin, roasted|manok,pakpak|290 27 0 19.5|wing=34
-Fried chicken with skin|pritong manok|260 19 9 16|thigh=130;drumstick=95;wing=50
-Rotisserie chicken|lechon manok|190 25 0 10|quarter=230;serving=100
-Chicken nuggets|nuggets|296 15 15 19|piece=16
-Ground chicken, cooked||189 23 0 10|serving=100
-Turkey breast, sliced||104 17 4 2|slice=28
-Chicken liver, cooked|atay|167 24 1 6.5|serving=100
+Chicken breast, skinless, cooked|manok,dibdib|165 31 0 3.6 0 0 74|half breast=172;serving=100;cup diced=140
+Chicken thigh, skinless, cooked|manok,hita|209 26 0 10.9 0 0 95|thigh=95
+Chicken thigh with skin, cooked|manok|229 23 0 15 0 0 84|thigh=110
+Chicken drumstick with skin, cooked|manok,drumstick|216 27 0 11.2 0 0 90|drumstick=95
+Chicken wing with skin, roasted|manok,pakpak|290 27 0 19.5 0 0 82|wing=34
+Buffalo wings|chicken wings,spicy wings|260 22 3 18 0.2 1 900|wing=35
+Honey garlic wings|chicken wings|280 20 12 17 0.1 10 650|wing=35
+Fried chicken with skin|pritong manok|260 19 9 16 0.4 0 480|thigh=130;drumstick=95;wing=50
+Rotisserie chicken|lechon manok|190 25 0 10 0 0 450|quarter=230;serving=100
+Chicken nuggets|nuggets|296 15 15 19 1 0.5 550|piece=16
+Chicken fillet, breaded fried|chicken fillet|260 18 12 15 0.5 0.5 500|piece=100
+Ground chicken, cooked||189 23 0 10 0 0 75|serving=100
+Turkey breast, sliced||104 17 4 2 0 3 1000|slice=28
+Chicken liver, cooked|atay|167 24 1 6.5 0 0 76|serving=100
+Chicken gizzard, cooked|balunbalunan|154 30 0 2.7 0 0 56|serving=100
+Chicken skin, fried|chicharon manok|550 20 8 50 0 0 600|serving=30
+Duck, roasted|pato,peking duck|337 19 0 28 0 0 59|serving=100
 #fish Fish & seafood
-Bangus, fried|milkfish|200 20 0 13|serving=150;slice=80
-Bangus, grilled|milkfish,inihaw na bangus|170 22 0 9|serving=150
-Tilapia, grilled||128 26 0 2.7|fillet=120;whole small=150
-Tilapia, fried|pritong tilapia|200 24 3 10|piece=150
-Galunggong, fried|gg,round scad|210 25 0 12|piece=60
-Tuna steak, grilled|tuna panga|132 28 0 1.3|serving=100
-Tuna in water, canned|tuna|116 25.5 0 0.8|can drained=130;half cup=77
-Tuna in oil, canned|century tuna|198 29 0 8|can drained=130
-Sardines in tomato sauce|sardinas,sardines|185 18 3 11|can=155
-Salmon, baked||206 22 0 12.4|fillet=154;serving=100
-Shrimp, cooked|hipon|99 24 0.2 0.3|serving=100;large shrimp=7
-Squid, grilled|pusit,inihaw na pusit|110 18 4 2|serving=100
-Calamares|fried squid|175 18 8 7.5|serving=100
-Crab, steamed|alimango,alimasag|97 19 0 1.5|serving=100
-Mussels, steamed|tahong|172 24 7 4.5|cup=150
-Clams|halaan,tulya|148 25.5 5 2|cup=150
-Breaded fish fillet|fish fillet|232 15 15 13|piece=60
-Dried squid|pusit|300 60 3 4|serving=30
+Bangus, fried|milkfish|200 20 0 13 0 0 300|serving=150;slice=80
+Bangus, grilled|milkfish,inihaw na bangus|170 22 0 9 0 0 150|serving=150
+Smoked bangus|tinapang bangus|220 25 0 13 0 0 800|serving=100
+Tilapia, grilled||128 26 0 2.7 0 0 56|fillet=120;whole small=150
+Tilapia, fried|pritong tilapia|200 24 3 10 0.1 0 200|piece=150
+Galunggong, fried|gg,round scad|210 25 0 12 0 0 200|piece=60
+Tuna steak, grilled|tuna panga|132 28 0 1.3 0 0 50|serving=100
+Tuna in water, canned|tuna|116 25.5 0 0.8 0 0 250|can drained=130;half cup=77
+Tuna in oil, canned|century tuna|198 29 0 8 0 0 350|can drained=130
+Tuna flakes, adobo or hot and spicy|century tuna flakes,san marino|200 17 4 13 0.2 2 600|can=155
+Sardines in tomato sauce|sardinas,sardines,555,ligo|185 18 3 11 0.4 1.5 400|can=155
+Spanish-style sardines in oil||220 20 1 15 0 0 450|bottle=110
+Salmon, baked||206 22 0 12.4 0 0 61|fillet=154;serving=100
+Shrimp, cooked|hipon|99 24 0.2 0.3 0 0 111|serving=100;large shrimp=7
+Garlic butter shrimp|shrimp gambas|190 18 3 12 0.2 0.5 600|cup=150
+Squid, grilled|pusit,inihaw na pusit|110 18 4 2 0 0 260|serving=100
+Calamares|fried squid|175 18 8 7.5 0.4 0.3 300|serving=100
+Crab, steamed|alimango,alimasag|97 19 0 1.5 0 0 290|serving=100
+Mussels, steamed|tahong|172 24 7 4.5 0 0 370|cup=150
+Clams|halaan,tulya|148 25.5 5 2 0 0 110|cup=150
+Oysters|talaba|81 9.5 4.7 2.3 0 0 106|piece=15
+Breaded fish fillet|fish fillet|232 15 15 13 0.8 0.5 400|piece=60
+Dried squid|pusit|300 60 3 4 0 0 1500|serving=30
+Fish cracklings|fish skin chips|520 30 30 32 0 1 900|small bag=30
 #egg Eggs & dairy
-Egg, boiled|itlog,nilagang itlog|155 12.6 1.1 10.6|large=50;medium=44;small=38
-Egg, fried|pritong itlog|196 13.6 0.8 15|large=46
-Scrambled eggs|itlog|149 10 1.6 11|large egg=61;cup=220
-Egg white|puti ng itlog|52 11 0.7 0.2|large=33;cup=243
-Salted egg|itlog na maalat,itlog na pula|185 14 1 13.5|piece=60
-Quail egg|itlog pugo|158 13 0.4 11|piece=9
-Whole milk|gatas|61 3.2 4.8 3.3|cup=244;glass=250|ml
-Low-fat milk|gatas|42 3.4 5 1|cup=244;glass=250|ml
-Skim milk|gatas|35 3.4 5 0.1|cup=244;glass=250|ml
-Evaporated milk|alaska evap|134 6.8 10 7.6|tbsp=15;cup=252|ml
-Sweetened condensed milk|condensada|321 7.9 54 8.7|tbsp=19
-Powdered full cream milk|bear brand,nido|496 26 38 27|tbsp=8;scoop=32
-Soy milk, unsweetened|soya milk|33 2.9 1.7 1.8|cup=243|ml
-Almond milk, unsweetened||15 0.6 0.3 1.2|cup=240|ml
-Greek yogurt, plain nonfat|yogurt|59 10.2 3.6 0.4|container=170;cup=227
-Greek yogurt, plain whole|yogurt|97 9 4 5|container=170
-Flavored low-fat yogurt|yogurt|99 4 18.6 1|small cup=125;cup=245
-Cheddar cheese|keso|403 25 1.3 33|slice=21;cube=17;tbsp shredded=7
-Processed cheese|eden,quickmelt,keso|330 18 8 25|slice=20;tbsp grated=7
-Mozzarella||280 28 3 17|slice=28;cup shredded=112
-Cream cheese||342 6 4 34|tbsp=14.5
-Kesong puti|white cheese|200 15 3 14|slice=30
-Parmesan, grated||431 38 4 29|tbsp=5
-Cottage cheese, low fat||81 10.5 4 2.3|half cup=113;cup=226
-Butter|mantikilya|717 0.9 0.1 81|tbsp=14;tsp=5
-Vanilla ice cream|sorbetes|207 3.5 23.6 11|scoop=66;half cup=66
+Egg, boiled|itlog,nilagang itlog|155 12.6 1.1 10.6 0 1.1 124|large=50;medium=44;small=38
+Egg, fried|pritong itlog|196 13.6 0.8 15 0 0.8 207|large=46
+Scrambled eggs|itlog|149 10 1.6 11 0 1.4 145|large egg=61;cup=220
+Omelette, plain|torta|154 11 1 12 0 0.8 155|2-egg=120
+Egg white|puti ng itlog|52 11 0.7 0.2 0 0.7 166|large=33;cup=243
+Salted egg|itlog na maalat,itlog na pula|185 14 1 13.5 0 1 2700|piece=60
+Quail egg|itlog pugo|158 13 0.4 11 0 0.4 141|piece=9
+Whole milk|gatas|61 3.2 4.8 3.3 0 5 43|cup=244;glass=250|ml
+Low-fat milk|gatas|42 3.4 5 1 0 5 44|cup=244;glass=250|ml
+Skim milk|gatas|35 3.4 5 0.1 0 5 42|cup=244;glass=250|ml
+Evaporated milk|alaska evap|134 6.8 10 7.6 0 10 106|tbsp=15;cup=252|ml
+Sweetened condensed milk|condensada|321 7.9 54 8.7 0 54 127|tbsp=19
+Powdered full cream milk|bear brand,nido|496 26 38 27 0 38 371|tbsp=8;scoop=32
+Soy milk, unsweetened|soya milk|33 2.9 1.7 1.8 0.4 0.3 37|cup=243|ml
+Almond milk, unsweetened||15 0.6 0.3 1.2 0.2 0 72|cup=240|ml
+Greek yogurt, plain nonfat|yogurt|59 10.2 3.6 0.4 0 3.2 36|container=170;cup=227
+Greek yogurt, plain whole|yogurt|97 9 4 5 0 4 35|container=170
+Flavored low-fat yogurt|yogurt,nestle yogurt|99 4 18.6 1 0 17 50|small cup=125;cup=245
+Yakult|probiotic drink|80 1.4 18 0 0 16 20|bottle=80|ml
+Cheddar cheese|keso|403 25 1.3 33 0 0.5 621|slice=21;cube=17;tbsp shredded=7
+Processed cheese|eden,quickmelt,keso|330 18 8 25 0 5 1300|slice=20;tbsp grated=7
+Cheese spread|cheez whiz|290 10 10 23 0 7 1500|tbsp=16
+Mozzarella||280 28 3 17 0 1 627|slice=28;cup shredded=112
+Cream cheese||342 6 4 34 0 3.2 321|tbsp=14.5
+Kesong puti|white cheese|200 15 3 14 0 2 600|slice=30
+Parmesan, grated||431 38 4 29 0 0.9 1529|tbsp=5
+Cottage cheese, low fat||81 10.5 4 2.3 0 4 406|half cup=113;cup=226
+Butter|mantikilya|717 0.9 0.1 81 0 0.1 643|tbsp=14;tsp=5
+All-purpose cream|nestle cream|240 2 4 24 0 3 40|tbsp=15;pack=250
+Vanilla ice cream|sorbetes,selecta|207 3.5 23.6 11 0.7 21 80|scoop=66;half cup=66
+Chocolate ice cream||216 3.8 28 11 1.2 25 76|scoop=66
+Dirty ice cream|sorbetes|170 3 24 7 0.5 20 60|cone=100
 #veg Vegetables
-Broccoli, steamed||35 2.4 7.2 0.4|cup=156
-Water spinach, cooked|kangkong|20 2.6 3 0.2|cup=98
-Adobong kangkong|kangkong|61 2.3 4.6 3.8|cup=130
-Bok choy, cooked|pechay|12 1.6 1.8 0.2|cup=170
-Bitter gourd, cooked|ampalaya|19 0.8 4.3 0.2|cup=124
-Ampalaya with egg|ginisang ampalaya|80 4.5 5 5|cup=200
-Eggplant, grilled|talong|35 0.8 8.7 0.2|piece=150;cup=99
-Moringa leaves|malunggay|64 9.4 8.3 1.4|cup=21
-String beans, cooked|sitaw|47 2.5 9 0.1|cup=104
-Okra, cooked||22 1.9 4.5 0.2|cup=160
-Squash, cooked|kalabasa|40 0.9 10.5 0.1|cup=205
-Chayote, cooked|sayote|24 0.6 5 0.5|cup=160
-Cabbage, cooked|repolyo|23 1.3 5.5 0.1|cup=150
-Carrots, raw|karot|41 0.9 9.6 0.2|medium=61;cup chopped=128
-Tomato|kamatis|18 0.9 3.9 0.2|medium=123;slice=20
-Cucumber|pipino|15 0.7 3.6 0.1|cup sliced=104;medium=200
-Romaine lettuce|litsugas|17 1.2 3.3 0.3|cup shredded=47
-Mixed salad greens|salad|21 1.5 3.7 0.2|cup=36
-Spinach, raw||23 2.9 3.6 0.4|cup=30
-Onion|sibuyas|40 1.1 9.3 0.1|medium=110;tbsp chopped=10
-Garlic|bawang|149 6.4 33 0.5|clove=3
-Bell pepper|siling pula|31 1 6 0.3|medium=119
-Mushrooms, sauteed|kabute|28 2.2 5.3 0.5|cup=156
-Bean sprouts|togue|30 3 6 0.2|cup=104
-Green peas, cooked|gisantes|84 5.4 15.6 0.2|cup=160;half cup=80
-Coleslaw||150 1 13 11|half cup=60
+Broccoli, steamed||35 2.4 7.2 0.4 3.3 1.4 41|cup=156
+Water spinach, cooked|kangkong|20 2.6 3 0.2 1.9 0.5 120|cup=98
+Adobong kangkong|kangkong|61 2.3 4.6 3.8 2 1.5 450|cup=130
+Bok choy, cooked|pechay|12 1.6 1.8 0.2 1 0.8 34|cup=170
+Bitter gourd, cooked|ampalaya|19 0.8 4.3 0.2 2 1.9 6|cup=124
+Eggplant, grilled|talong|35 0.8 8.7 0.2 2.5 3.2 1|piece=150;cup=99
+Moringa leaves|malunggay|64 9.4 8.3 1.4 2 0.7 9|cup=21
+String beans, cooked|sitaw|47 2.5 9 0.1 3.6 2 4|cup=104
+Okra, cooked||22 1.9 4.5 0.2 2.5 2.4 6|cup=160
+Squash, cooked|kalabasa|40 0.9 10.5 0.1 3.2 2 4|cup=205
+Chayote, cooked|sayote|24 0.6 5 0.5 2.8 1.9 1|cup=160
+Cabbage, cooked|repolyo|23 1.3 5.5 0.1 1.9 2.8 8|cup=150
+Carrots, raw|karot|41 0.9 9.6 0.2 2.8 4.7 69|medium=61;cup chopped=128
+Tomato|kamatis|18 0.9 3.9 0.2 1.2 2.6 5|medium=123;slice=20
+Cucumber|pipino|15 0.7 3.6 0.1 0.5 1.7 2|cup sliced=104;medium=200
+Romaine lettuce|litsugas|17 1.2 3.3 0.3 2.1 1.2 8|cup shredded=47
+Mixed salad greens|salad|21 1.5 3.7 0.2 2 1.5 30|cup=36
+Spinach, raw||23 2.9 3.6 0.4 2.2 0.4 79|cup=30
+Onion|sibuyas|40 1.1 9.3 0.1 1.7 4.2 4|medium=110;tbsp chopped=10
+Garlic|bawang|149 6.4 33 0.5 2.1 1 17|clove=3
+Bell pepper|siling pula|31 1 6 0.3 2.1 4.2 4|medium=119
+Mushrooms, sauteed|kabute|28 2.2 5.3 0.5 2.2 2.3 5|cup=156
+Bean sprouts|togue|30 3 6 0.2 1.8 4.1 6|cup=104
+Green peas, cooked|gisantes|84 5.4 15.6 0.2 5.5 5.9 3|cup=160;half cup=80
+Sweet potato leaves|talbos ng kamote|35 2.5 7 0.3 3 0.5 9|cup=55
+Banana blossom, cooked|puso ng saging|40 1.5 9 0.3 5.7 1 20|cup=150
+Bottle gourd, cooked|upo|15 0.6 3.7 0 1.2 1.7 2|cup=145
+Sponge gourd, cooked|patola|20 1 4.5 0.2 1.8 2 5|cup=180
+Jute leaves|saluyot|34 4.6 6 0.3 2 0.5 10|cup=90
+Corn on the cob, grilled|inihaw na mais|110 3.5 24 1.5 2.7 5 200|ear=100
+Coleslaw||150 1 13 11 1.5 11 230|half cup=60
+Potato salad||143 2 11 10 1.3 2.6 330|half cup=125
+Vegetable salad with dressing|garden salad|90 1.5 6 7 1.8 3 180|bowl=150
 #fruit Fruits
-Banana|saging,lakatan,latundan|89 1.1 22.8 0.3|medium=118;small=90
-Saba banana, boiled|saging na saba,nilagang saging|116 0.8 31 0.2|piece=90
-Ripe mango|mangga|60 0.8 15 0.4|medium=200;cup sliced=165;cheek=100
-Green mango|manggang hilaw|65 0.5 17 0.2|half=100
-Apple|mansanas|52 0.3 13.8 0.2|medium=182
-Orange|dalandan,kahel|47 0.9 11.8 0.1|medium=131
-Papaya|papaya|43 0.5 10.8 0.3|cup cubed=145;slice=150
-Pineapple|pinya|50 0.5 13.1 0.1|cup chunks=165;slice=84
-Watermelon|pakwan|30 0.6 7.6 0.2|cup diced=152;wedge=286
-Grapes|ubas|69 0.7 18 0.2|cup=151;piece=5
-Calamansi||37 0.6 9 0.2|piece=12
-Guava|bayabas|68 2.6 14.3 1|medium=55
-Pomelo|suha|38 0.8 9.6 0|cup=190
-Rambutan||82 0.7 21 0.2|piece=9
-Lanzones||57 1 14 0.2|piece=12
-Chico|sapodilla|83 0.4 20 1.1|piece=170
-Jackfruit|langka|95 1.7 23 0.6|cup=165;bulb=15
-Durian||147 1.5 27 5.3|cup=243
-Avocado|abokado|160 2 8.5 14.7|half=100;cup cubed=150
-Strawberries|strawberry|32 0.7 7.7 0.3|cup=152;piece=12
-Blueberries||57 0.7 14.5 0.3|cup=148
-Pear|peras|57 0.4 15 0.1|medium=178
-Dragon fruit|pitaya|60 1.2 13 0|half=150
-Shredded coconut, fresh|niyog,buko|354 3.3 15.2 33.5|cup=80;tbsp=5
-Raisins|pasas|299 3.1 79 0.5|tbsp=9;small box=43
-Dates|dates|277 1.8 75 0.2|piece=24
-Dried mango|dried mangoes|340 1.5 85 0.5|piece=10;pack=100
+Banana|saging,lakatan,latundan|89 1.1 22.8 0.3 2.6 12.2 1|medium=118;small=90
+Saba banana, boiled|saging na saba,nilagang saging|116 0.8 31 0.2 2.3 14 4|piece=90
+Ripe mango|mangga|60 0.8 15 0.4 1.6 13.7 1|medium=200;cup sliced=165;cheek=100
+Green mango|manggang hilaw|65 0.5 17 0.2 1.8 8 2|half=100
+Apple|mansanas|52 0.3 13.8 0.2 2.4 10.4 1|medium=182
+Orange|dalandan,kahel|47 0.9 11.8 0.1 2.4 9.4 0|medium=131
+Papaya|papaya|43 0.5 10.8 0.3 1.7 7.8 8|cup cubed=145;slice=150
+Pineapple|pinya|50 0.5 13.1 0.1 1.4 9.9 1|cup chunks=165;slice=84
+Watermelon|pakwan|30 0.6 7.6 0.2 0.4 6.2 1|cup diced=152;wedge=286
+Melon|cantaloupe,melon|34 0.8 8.2 0.2 0.9 7.9 16|cup=160;slice=100
+Grapes|ubas|69 0.7 18 0.2 0.9 15.5 2|cup=151;piece=5
+Calamansi||37 0.6 9 0.2 1 2 2|piece=12
+Guava|bayabas|68 2.6 14.3 1 5.4 8.9 2|medium=55
+Pomelo|suha|38 0.8 9.6 0 1 8 1|cup=190
+Rambutan||82 0.7 21 0.2 0.9 15 11|piece=9
+Lanzones||57 1 14 0.2 1.5 12 1|piece=12
+Chico|sapodilla|83 0.4 20 1.1 5.3 13 12|piece=170
+Jackfruit|langka|95 1.7 23 0.6 1.5 19 2|cup=165;bulb=15
+Durian||147 1.5 27 5.3 3.8 20 2|cup=243
+Avocado|abokado|160 2 8.5 14.7 6.7 0.7 7|half=100;cup cubed=150
+Strawberries|strawberry|32 0.7 7.7 0.3 2 4.9 1|cup=152;piece=12
+Blueberries||57 0.7 14.5 0.3 2.4 10 1|cup=148
+Pear|peras|57 0.4 15 0.1 3.1 9.8 1|medium=178
+Dragon fruit|pitaya|60 1.2 13 0 3 8 0|half=150
+Star apple|kaimito|67 1.5 15 0.5 3.3 12 5|piece=150
+Mangosteen||73 0.4 18 0.6 1.8 16 7|piece=80
+Atis|sugar apple,custard apple|94 2.1 24 0.3 4.4 19 9|piece=100
+Santol||65 0.8 16 0.3 1.5 10 3|piece=150
+Siniguelas|spanish plum|74 1.1 19 0.1 1.5 12 2|piece=15
+Kiwi||61 1.1 14.7 0.5 3 9 3|medium=69
+Young coconut meat|buko meat|100 1 5 9 2 3 20|cup=80
+Shredded coconut, fresh|niyog,buko|354 3.3 15.2 33.5 9 6.2 20|cup=80;tbsp=5
+Raisins|pasas|299 3.1 79 0.5 3.7 59 11|tbsp=9;small box=43
+Dates|dates|277 1.8 75 0.2 6.7 66 1|piece=24
+Dried mango|dried mangoes,7d|340 1.5 85 0.5 2.4 66 160|piece=10;pack=100
+Fruit cocktail in syrup|del monte fruit cocktail|73 0.4 19 0.1 1 18 6|half cup=125
 #legume Beans, nuts & seeds
-Peanuts, roasted|mani|585 24 21.5 49.7|handful=30;tbsp=9;cup=146
-Garlic peanuts|adobong mani|600 24 20 50|handful=30;tbsp=9
-Peanut butter||588 25 20 50|tbsp=16;tsp=5
-Almonds||579 21 21.6 49.9|handful=30;piece=1.2;cup=143
-Cashews|kasoy|553 18 30 44|handful=30
-Walnuts||654 15 13.7 65|handful=30
-Pumpkin seeds|butong kalabasa|559 30 10.7 49|tbsp=8;handful=30
-Chia seeds||486 16.5 42 30.7|tbsp=12
-Mung beans, boiled|monggo,munggo|105 7 19 0.4|cup=202
-Black beans, cooked||132 8.9 23.7 0.5|cup=172
-Chickpeas, cooked|garbanzos|164 8.9 27.4 2.6|cup=164
-Kidney beans, cooked||127 8.7 22.8 0.5|cup=177
-Lentils, cooked||116 9 20 0.4|cup=198
-Firm tofu|tokwa,tofu|144 15.8 2.8 8.7|half block=150;slice=50
-Edamame||121 11.9 8.9 5.2|cup=155
-Hummus||166 7.9 14.3 9.6|tbsp=15
-Baked beans|pork and beans|94 4.8 21 0.4|half cup=127;cup=254
-#snack Snacks & sweets
-Pork rinds|chicharon,chicharron|544 61 0 31|piece=5;small bag=30
-Potato chips|chips|536 7 53 35|small bag=28;piece=2
-Corn and potato chips|nova,piattos,chippy|500 6 63 25|pack=40
-Buttered popcorn|popcorn|500 9 58 28|cup=11
-Air-popped popcorn|popcorn|387 13 78 4.5|cup=8
-Milk chocolate|tsokolate|535 7.6 59 30|bar=45;square=10
-Dark chocolate 70%|tsokolate|598 7.8 46 43|square=10;bar=100
-Chocolate bar with nuts|snickers|488 7.5 60 24|bar=52
-Gummy candies|gummies|343 7 77 0|piece=2.5
-Hard candy|kendi|394 0 98 0.2|piece=6
-Rice crackers||380 8 81 3|piece=8
-Marie biscuits|biskwit|440 7 75 12|piece=7
-Sandwich cookies|oreo|480 5 69 20|piece=11
-Wafer|rebisco,wafer|520 5 63 27|piece=9;pack=32
-Cupcake||380 4 55 17|piece=60
-Brownie||466 6.2 50 29|piece=56
-Granola bar||434 7 68 15|bar=28
-Trail mix||462 14 45 29|handful=30
+Peanuts, roasted|mani|585 24 21.5 49.7 8 4.2 6|handful=30;tbsp=9;cup=146
+Salted peanuts|mani,growers|590 24 20 50 8 4 410|handful=30;small pack=40
+Garlic peanuts|adobong mani|600 24 20 50 8 3 450|handful=30;tbsp=9
+Peanut butter|lily's,skippy|588 25 20 50 6 9 430|tbsp=16;tsp=5
+Almonds||579 21 21.6 49.9 12.5 4.4 1|handful=30;piece=1.2;cup=143
+Cashews|kasoy|553 18 30 44 3.3 5.9 12|handful=30
+Pili nuts|pili|719 11 4 80 2 3 3|handful=30
+Walnuts||654 15 13.7 65 6.7 2.6 2|handful=30
+Pumpkin seeds|butong kalabasa|559 30 10.7 49 6 1.4 7|tbsp=8;handful=30
+Watermelon seeds|butong pakwan|557 28 15 47 0 0 99|handful=30
+Chia seeds||486 16.5 42 30.7 34 0 16|tbsp=12
+Mung beans, boiled|monggo,munggo|105 7 19 0.4 7.6 2 2|cup=202
+Black beans, cooked||132 8.9 23.7 0.5 8.7 0.3 1|cup=172
+Chickpeas, cooked|garbanzos|164 8.9 27.4 2.6 7.6 4.8 7|cup=164
+Kidney beans, cooked||127 8.7 22.8 0.5 6.4 0.3 2|cup=177
+Lentils, cooked||116 9 20 0.4 7.9 1.8 2|cup=198
+Firm tofu|tokwa,tofu|144 15.8 2.8 8.7 2.3 0.6 14|half block=150;slice=50
+Fried tofu|tokwa,pritong tokwa|270 17 10 20 3.9 1 16|piece=50
+Edamame||121 11.9 8.9 5.2 5.2 2.2 6|cup=155
+Hummus||166 7.9 14.3 9.6 6 0.3 379|tbsp=15
+Baked beans|pork and beans|94 4.8 21 0.4 4.1 8 420|half cup=127;cup=254
+Corn nuts|cornick,boy bawang|440 9 70 15 7 1 800|small pack=25;handful=30
+Green peas snack|green peas,ding dong|480 15 60 20 9 4 650|small pack=30
+#snack Snacks, chips & junk food
+Pork rinds|chicharon,chicharron|544 61 0 31 0 0 1800|piece=5;small bag=30
+Potato chips|chips,lay's,pringles|536 7 53 35 4.4 0.3 525|small bag=28;piece=2
+Barbecue potato chips|chips,lay's bbq|525 7 54 33 4.5 4 750|small bag=28
+Stacked potato crisps|pringles|520 4 54 32 3 1.5 520|serving (15 crisps)=28;can=110
+Corn and potato chips|nova,piattos,chippy|500 6 63 25 4 3 650|pack=40
+Corn chips|chippy,tortilla chips,doritos|500 7 63 25 5 1.5 600|pack=40;handful=28
+Cheese corn snack|cheese ring,cheezums|520 6 60 28 2 4 900|pack=30
+Prawn crackers|oishi prawn crackers,kropek|500 3 65 25 1 4 950|pack=30
+Cheese puffs|cheetos,cheese curls|560 6 54 35 1.5 3 900|pack=30
+Fish crackers|lala fish crackers|480 8 70 18 1 5 700|pack=30
+Banana chips||519 2.3 58 34 7.7 35 6|handful=30;pack=100
+Kamote chips|sweet potato chips|490 2.5 63 25 6 15 250|pack=50
+Buttered popcorn|popcorn|500 9 58 28 9 0.5 900|cup=11;bag=90
+Air-popped popcorn|popcorn|387 13 78 4.5 14.5 0.9 8|cup=8
+Caramel popcorn||430 3.5 78 13 5 55 210|cup=35
+Milk chocolate|tsokolate,cadbury,hershey's|535 7.6 59 30 3.4 52 79|bar=45;square=10
+Dark chocolate 70%|tsokolate|598 7.8 46 43 11 24 20|square=10;bar=100
+Chocolate bar with nuts|snickers|488 7.5 60 24 2.3 50 240|bar=52
+Chocolate wafer bar|kit kat,wafer bar|518 6.5 64 26 1.5 48 70|bar (4 fingers)=42;finger=10
+Chocolate peanut candies|m&m's|490 9 60 25 3 50 50|pack=45
+Chocolate malt balls|choco balls,maltesers|500 8 62 25 1 52 150|pack=37
+Chocolate-coated biscuit stick|pocky,yan yan|490 7 68 21 2.5 33 260|pack=40
+Chocolate mallows|flat tops,choco mallows|440 3.5 72 16 1 55 80|piece=10
+Gummy candies|gummies,haribo|343 7 77 0 0 46 40|piece=2.5;small pack=25
+Hard candy|kendi,candy|394 0 98 0.2 0 63 38|piece=6
+Lollipop|chupa chups|390 0 98 0 0 70 10|piece=12
+Marshmallows||318 1.8 81 0.2 0.1 58 80|piece=7
+Chewing gum||250 0 70 0 0 0 0|piece=3
+Rice crackers||380 8 81 3 1.5 1 400|piece=8
+Marie biscuits|biskwit,marie|440 7 75 12 2.5 20 350|piece=7
+Sandwich cookies|oreo,cream-o|480 5 69 20 3 38 400|piece=11;pack (3 pcs)=33
+Chocolate chip cookies, packaged|chips ahoy,cookies|490 5 66 24 2.5 33 340|piece=11
+Butter cookies|danish cookies|500 6 64 25 1.5 25 300|piece=8
+Cream-filled crackers|hansel,rebisco sandwich|480 7 68 20 2 22 400|pack=32
+Wafer|rebisco wafer,nissin wafer|520 5 63 27 1 38 120|piece=9;pack=32
+Chocolate-coated cookies|choco knots,magic flakes|490 6 66 23 2 30 330|pack=30
+Graham crackers|honey graham|430 7 77 10 3 25 480|piece=7;sheet=14
+Cupcake||380 4 55 17 1 37 300|piece=60
+Brownie||466 6.2 50 29 2.4 37 170|piece=56
+Snack cake roll|cream roll,swiss roll|410 4 56 19 1.5 35 280|piece=40
+Granola bar||434 7 68 15 4 30 230|bar=28
+Trail mix||462 14 45 29 5 25 230|handful=30
+Pudding cup||130 2.5 22 3.5 0 18 150|cup=100
+Jelly cup|gelatin dessert,jelly ace|60 0 15 0 0.3 14 15|cup=100
 #fast Fast food & restaurant
-Hamburger|burger|254 12.7 30 9.4|sandwich=118
-Cheeseburger|burger|263 13 26 12|sandwich=120
-Quarter-pound cheeseburger|burger|263 15 20 14|sandwich=200
-Fried chicken sandwich|chicken burger|260 12 26 12|sandwich=180
-French fries|fries|312 3.4 41 15|small=71;medium=117;large=154
-Fast-food fried chicken|chickenjoy,kfc|260 19 9 16|thigh=130;drumstick=95
-Filipino-style spaghetti|jolly spaghetti,sweet spaghetti|150 5.5 22 4.5|regular=230;cup=220
-Burger steak with gravy|burger steak|180 11 8 12|serving=150
-Cheese pizza|pizza|266 11 33 10|slice=107
-Pepperoni pizza|pizza|285 12 32 12|slice=110
-Shawarma wrap|shawarma|220 11 20 11|wrap=250
-Hotdog sandwich|hotdog|280 10 25 15|sandwich=100
-Restaurant ramen|ramen|90 4.5 11 3|bowl=550
-California maki|sushi,maki|129 2.6 25 1.8|piece=30
-Taco||226 9 20 12|piece=100
-Burrito||206 8 26 7.5|piece=220
-Mac and cheese|macaroni|164 6.5 20 6.5|cup=200
-Caesar salad|salad|190 5 6 16|bowl=200
-Club sandwich|sandwich|240 13 22 11|sandwich=250
+Hamburger|burger,yumburger,mcdo burger,jollibee,mcdonald's|254 12.7 30 9.4 1.5 6 450|sandwich=118
+Cheeseburger|burger,cheesy yumburger,mcdo cheeseburger,jollibee,mcdonald's|263 13 26 12 1.4 6 600|sandwich=120
+Quarter-pound cheeseburger|burger,quarter pounder,mcdo,mcdonald's|263 15 20 14 1.3 5 520|sandwich=200
+Double cheeseburger|burger|275 16 18 15 1.1 4 600|sandwich=165
+Big burger with special sauce|big mac,champ burger,mcdo,jollibee,mcdonald's|257 12 21 14 1.6 4 450|sandwich=215
+Fried chicken sandwich|chicken burger,mcchicken,mcdo,jollibee,kfc|260 12 26 12 1.3 4 520|sandwich=180
+Fried fish sandwich|filet-o-fish,mcdo|275 11 28 13 1.1 4 420|sandwich=140
+French fries|fries,jollibee,mcdo,kfc,mcdonald's|312 3.4 41 15 3.8 0.3 210|small=71;medium=117;large=154
+Fast-food fried chicken|chickenjoy,kfc,mcdo chicken,jollibee,mcdonald's|260 19 9 16 0.4 0 600|thigh=130;drumstick=95;wing=50
+Fried chicken with rice meal|chickenjoy meal,1-pc chicken,jollibee,mcdo,kfc|200 12 22 7 0.5 0.3 420|meal=310
+Filipino-style spaghetti|jolly spaghetti,sweet spaghetti,mcspaghetti,jollibee,mcdo|150 5.5 22 4.5 1 6 400|regular=230;cup=220
+Burger steak with gravy|burger steak,jollibee|180 11 8 12 0.5 1.5 520|serving=150
+Burger steak with rice meal|jollibee|170 7 22 6 0.5 1 380|meal=300
+Palabok, fast food|palabok fiesta,jollibee|150 6 22 4.5 0.8 1.5 520|regular=280
+Peach mango pie|fruit pie,jollibee|270 2.5 37 13 1.5 15 220|piece=90
+Sundae, chocolate|mcdo sundae,jollibee,mcdonald's|160 3.5 26 4.5 0.5 22 90|cup=160
+Soft-serve cone|ice cream cone,mcdo,jollibee|170 4 28 4.5 0.4 21 90|cone=90
+McFlurry-style ice cream|mcflurry,oreo mcflurry,mcdo|170 3.5 26 5.5 0.5 22 100|regular=250
+Hash brown|mcdo|270 2.5 28 17 2.8 0.3 400|piece=55
+Breakfast muffin sandwich|egg mcmuffin,sausage mcmuffin,mcdo|240 12 22 11 1.5 2 560|sandwich=135
+Chicken nuggets, fast food|mcnuggets,mcdo,jollibee|270 15 16 17 1 0.4 500|piece=17;6 pcs=100
+Gravy, fast food|chickenjoy gravy,jollibee,kfc|50 1 6 2.5 0.2 0.5 600|cup=60
+Chao fan|chowking chao fan,chowking|175 5 26 5.5 0.8 0.8 520|regular=250
+Fast-food asado siopao|chowking siopao,asado siopao,chowking|244 8.7 39 6.1 1.2 11 410|piece=110
+Chicken inasal meal with rice|mang inasal,chicken inasal meal,pecho,paa,inasal|190 14 18 7 0.3 1 380|meal=380
+Cheese pizza|pizza,greenwich,shakey's,pizza hut|266 11 33 10 2.3 3.6 600|slice=107
+Pepperoni pizza|pizza,greenwich,shakey's,pizza hut|285 12 32 12 2.2 3.7 680|slice=110
+Hawaiian pizza|pizza,greenwich,shakey's,pizza hut|245 11 32 8.5 2 5 600|slice=110
+Supreme pizza|pizza,all meat,greenwich,shakey's|265 12 28 12 2 3.5 650|slice=125
+Lasagna|greenwich|135 8 13 5.5 1 3 380|serving=250
+Carbonara|pasta carbonara,jollibee,greenwich|185 7 20 8.5 1 1.5 380|plate=300
+Baked macaroni|baked mac|170 7 18 7.5 1 4 420|serving=220
+Shawarma wrap|shawarma|220 11 20 11 1.5 2 520|wrap=250
+Shawarma rice|shawarma rice|180 9 22 6 1 2 450|bowl=350
+Hotdog sandwich|hotdog|280 10 25 15 1.2 4 750|sandwich=100
+Corn dog||260 7 27 14 1 6 650|piece=90
+Restaurant ramen|ramen|90 4.5 11 3 0.6 1 450|bowl=550
+California maki|sushi,maki|129 2.6 25 1.8 1 4 300|piece=30
+Salmon sushi||150 6 25 2.5 0.4 4 300|piece=35
+Taco||226 9 20 12 3 1.5 400|piece=100
+Burrito||206 8 26 7.5 2.5 1.5 450|piece=220
+Nachos with cheese||310 8 32 17 3 2 500|serving=150
+Mac and cheese|macaroni|164 6.5 20 6.5 1 2 450|cup=200
+Caesar salad|salad|190 5 6 16 1.5 1.5 450|bowl=200
+Club sandwich|sandwich|240 13 22 11 1.5 3 600|sandwich=250
+Clubhouse fries combo||260 9 28 13 2 2 450|platter=350
+Fried rice with egg, silog-style|sinangag with egg|180 6 25 6 0.6 0.4 330|plate=250
+Korean fried chicken|kfc korean,yangnyeom,bonchon|290 17 15 18 0.5 9 650|piece=60
+Samgyupsal, grilled pork belly|samgyup|480 16 0 46 0 0 80|serving=100
+Bibimbap||125 6 18 3.5 1.5 3 350|bowl=450
+Tteokbokki|rice cakes|160 3.5 32 2 1 9 550|cup=200
+Kimchi||15 1.1 2.4 0.5 1.6 1.1 498|half cup=75
+Siomai rice|siomai rice|180 7 24 6 0.6 1 420|bowl=300
 #drink Drinks
-Water|tubig|0 0 0 0|glass=250;bottle=500|ml
-Black coffee|kape,americano|1 0.1 0 0|cup=240|ml
-Coffee with milk and sugar|kape|38 0.8 6.5 1|cup=240|ml
-3-in-1 coffee, prepared|nescafe,kopiko,great taste|57 0.6 10 1.7|sachet in water=175|ml
-Cafe latte|latte|54 2.9 4.7 2.7|tall=355;grande=473|ml
-Blended iced coffee|frappe,frappuccino|80 1.3 14 2.3|grande=473|ml
-Milk tea with pearls|boba,bubble tea|80 0.6 15 2|medium=500;large=700|ml
-Cola|coke,soft drink,soda,softdrinks|42 0 10.6 0|can=330;bottle=500;glass=240|ml
-Diet soda|coke zero|0 0 0 0|can=330|ml
-Orange juice|juice|45 0.7 10.4 0.2|glass=240|ml
-Mango shake|fruit shake|70 0.9 16 0.5|glass=350|ml
-Coconut water|buko juice|19 0.7 3.7 0.2|cup=240;whole buko=350|ml
-Calamansi juice, sweetened|calamansi|40 0.1 10 0|glass=240|ml
-Sweetened iced tea|iced tea,nestea|36 0 9 0|glass=250|ml
-Sports drink|gatorade,pocari|26 0 6.4 0|bottle=500|ml
-Energy drink|cobra,sting,red bull|45 0 11 0|can=250|ml
-Beer|serbesa,san miguel,red horse|43 0.5 3.6 0|bottle=330;can=330|ml
-Light beer|san mig light|29 0.2 1.6 0|bottle=330|ml
-Red wine|wine|85 0.1 2.6 0|glass=150|ml
-Spirits, 40% alcohol|rum,gin,brandy,whisky,tanduay|231 0 0 0|shot=44|ml
-Chocolate milk|choco milk|76 3.2 10.4 2.4|glass=250|ml
-Hot chocolate|tablea,sikwate|77 3.5 11 2.3|cup=240|ml
-Meal replacement shake|ensure|100 4 13 3.5|glass=250|ml
+Water|tubig|0 0 0 0 0 0 0|glass=250;bottle=500|ml
+Black coffee|kape,americano|1 0.1 0 0 0 0 2|cup=240|ml
+Coffee with milk and sugar|kape|38 0.8 6.5 1 0 6.5 15|cup=240|ml
+3-in-1 coffee, prepared|nescafe,kopiko,great taste|57 0.6 10 1.7 0.2 8 15|sachet in water=175|ml
+Cafe latte|latte,starbucks latte|54 2.9 4.7 2.7 0 4.7 40|tall=355;grande=473|ml
+Caramel macchiato||63 2.3 9 2 0 8.5 35|tall=355;grande=473|ml
+Spanish latte||85 2.5 12 3 0 12 40|grande=473|ml
+Blended iced coffee|frappe,frappuccino|80 1.3 14 2.3 0 13 50|grande=473|ml
+Milk tea with pearls|boba,bubble tea,chatime,gong cha|80 0.6 15 2 0.1 11 15|medium=500;large=700|ml
+Wintermelon milk tea||75 0.6 14 1.8 0 12 15|medium=500|ml
+Cola|coke,soft drink,soda,softdrinks,pepsi,rc|42 0 10.6 0 0 10.6 4|can=330;bottle=500;glass=240;1.5 L bottle=1500|ml
+Lemon-lime soda|sprite,7up|40 0 10 0 0 10 9|can=330;bottle=500|ml
+Orange soda|royal,mirinda|48 0 12.2 0 0 12 12|can=330;bottle=500|ml
+Diet soda|coke zero,coke light|0 0 0 0 0 0 12|can=330|ml
+Orange juice|juice|45 0.7 10.4 0.2 0.2 8.4 1|glass=240|ml
+Powdered juice drink|tang,eight o'clock|40 0 10 0 0 10 10|glass=250|ml
+Pineapple juice, canned|del monte pineapple juice|53 0.4 13 0.1 0.2 10 2|can=240|ml
+Mango shake|fruit shake|70 0.9 16 0.5 0.6 15 15|glass=350|ml
+Coconut water|buko juice|19 0.7 3.7 0.2 1.1 2.6 105|cup=240;whole buko=350|ml
+Calamansi juice, sweetened|calamansi|40 0.1 10 0 0.1 9.5 1|glass=240|ml
+Sweetened iced tea|iced tea,nestea,c2|36 0 9 0 0 9 10|glass=250;bottle=500|ml
+Sports drink|gatorade,pocari|26 0 6.4 0 0 6 40|bottle=500|ml
+Energy drink|cobra,sting,red bull|45 0 11 0 0 11 40|can=250|ml
+Beer|serbesa,san miguel,red horse|43 0.5 3.6 0 0 0 4|bottle=330;can=330|ml
+Strong beer|red horse|60 0.5 4.5 0 0 0 5|bottle=500|ml
+Light beer|san mig light|29 0.2 1.6 0 0 0 4|bottle=330|ml
+Red wine|wine|85 0.1 2.6 0 0 0.6 4|glass=150|ml
+Spirits, 40% alcohol|rum,gin,brandy,whisky,tanduay,emperador|231 0 0 0 0 0 1|shot=44|ml
+Lambanog|coconut liquor|231 0 0 0 0 0 1|shot=44|ml
+Chocolate milk|choco milk,milo ready to drink|76 3.2 10.4 2.4 0.8 9.5 60|glass=250|ml
+Chocolate malt drink, prepared|milo,ovaltine|70 2.5 11 1.8 0.6 8 60|glass=250|ml
+Hot chocolate|tablea,sikwate|77 3.5 11 2.3 1 9 50|cup=240|ml
+Meal replacement shake|ensure|100 4 13 3.5 0.5 5 80|glass=250|ml
+Fruit-flavored drink, boxed|zesto,juice box|50 0 12.5 0 0 12 10|box=200|ml
+Soy milk, sweetened|vitasoy|54 2.9 6 1.8 0.4 5 40|box=250|ml
+Gulaman drink|sago gulaman,palamig|50 0 13 0 0.2 12 5|glass=350|ml
 #fat Oils, sauces & condiments
-Cooking oil|mantika,vegetable oil|884 0 0 100|tbsp=13.6;tsp=4.5
-Olive oil||884 0 0 100|tbsp=13.5;tsp=4.5
-Coconut oil||892 0 0 99|tbsp=13.6
-Margarine|star margarine|717 0.2 0.7 80|tbsp=14
-Mayonnaise|mayo|680 1 0.6 75|tbsp=14
-Banana ketchup|ketchup,catsup|120 0.2 30 0|tbsp=17
-Soy sauce|toyo|53 8 4.9 0.6|tbsp=16
-Fish sauce|patis|35 5 3.6 0|tbsp=18
-Vinegar|suka|18 0 0.04 0|tbsp=15
-Oyster sauce||51 1.4 11 0.3|tbsp=18
-Gravy||50 1.3 5 2.6|tbsp=16;ladle=60
-Lechon sauce|mang tomas,sarsa|175 1 40 1|tbsp=18
-Sweet chili sauce||200 0.5 49 0.5|tbsp=18
-White sugar|asukal|387 0 100 0|tsp=4.2;tbsp=12.5
-Brown sugar|asukal na pula,muscovado|380 0.1 98 0|tsp=4.6;tbsp=14
-Honey|pulot|304 0.3 82 0|tbsp=21;tsp=7
-Ranch dressing|dressing|430 1 6 44|tbsp=15
-Fruit jam|jam,jelly|278 0.4 69 0.1|tbsp=20
-Chocolate hazelnut spread|nutella|539 6.3 57.5 31|tbsp=18.5
-Coconut milk|gata|230 2.3 5.5 24|cup=240;tbsp=15
-Liver spread|reno|300 12 6 25|tbsp=15
+Cooking oil|mantika,vegetable oil,canola|884 0 0 100 0 0 0|tbsp=13.6;tsp=4.5
+Olive oil||884 0 0 100 0 0 2|tbsp=13.5;tsp=4.5
+Coconut oil||892 0 0 99 0 0 0|tbsp=13.6
+Margarine|star margarine|717 0.2 0.7 80 0 0 700|tbsp=14
+Mayonnaise|mayo,lady's choice,best foods|680 1 0.6 75 0 0.6 635|tbsp=14
+Banana ketchup|ketchup,catsup,ufc,jufran|120 0.2 30 0 0.5 25 800|tbsp=17
+Tomato ketchup|heinz|101 1 27 0.1 0.3 22 900|tbsp=17
+Soy sauce|toyo,silver swan,datu puti|53 8 4.9 0.6 0.8 0.4 5500|tbsp=16
+Fish sauce|patis|35 5 3.6 0 0 3.6 7700|tbsp=18
+Vinegar|suka|18 0 0.04 0 0 0 2|tbsp=15
+Spiced vinegar|sinamak,pinakurat|20 0.2 1 0 0 0.5 500|tbsp=15
+Oyster sauce||51 1.4 11 0.3 0.3 0 2700|tbsp=18
+Hoisin sauce||220 3.3 44 3.4 2.8 27 1600|tbsp=16
+Gravy||50 1.3 5 2.6 0.2 0.5 500|tbsp=16;ladle=60
+Lechon sauce|mang tomas,sarsa|175 1 40 1 0.5 32 900|tbsp=18
+Sweet chili sauce||200 0.5 49 0.5 0.5 45 900|tbsp=18
+Hot sauce|chili sauce,tabasco|11 0.5 1.7 0.4 0.3 1 2600|tsp=5
+Barbecue marinade|mama sita,bbq sauce|170 1 40 0.5 0.6 33 1200|tbsp=17
+Peanut sauce, kare-kare|kare-kare sauce|300 10 18 22 3 8 500|tbsp=16
+White sugar|asukal|387 0 100 0 0 100 1|tsp=4.2;tbsp=12.5
+Brown sugar|asukal na pula,muscovado|380 0.1 98 0 0 97 28|tsp=4.6;tbsp=14
+Honey|pulot|304 0.3 82 0 0.2 82 4|tbsp=21;tsp=7
+Maple-flavored syrup|pancake syrup|260 0 65 0 0 60 80|tbsp=20
+Ranch dressing|dressing|430 1 6 44 0 4.7 900|tbsp=15
+Thousand Island dressing||370 1 15 34 0.8 13 960|tbsp=16
+Fruit jam|jam,jelly|278 0.4 69 0.1 1.1 49 32|tbsp=20
+Chocolate hazelnut spread|nutella|539 6.3 57.5 31 3.4 56 41|tbsp=18.5
+Coconut milk|gata|230 2.3 5.5 24 2.2 3.3 15|cup=240;tbsp=15
+Liver spread|reno|300 12 6 25 0.5 1 800|tbsp=15
+Salt|asin|0 0 0 0 0 0 38758|tsp=6;pinch=0.4
+Seasoning granules|magic sarap,knorr|180 9 30 2 0.5 10 17000|sachet=8;tsp=4
+Bouillon cube|knorr cube|240 12 15 15 0.2 3 22000|cube=10
 #supp Protein & supplements
-Whey protein powder|whey,protein shake|400 80 10 5|scoop=30
-Plant protein powder|vegan protein|380 75 8 7|scoop=33
-Mass gainer||380 15 75 2|scoop=75
-Protein bar||333 33 37 12|bar=60
-Collagen peptides|collagen|360 90 0 0|scoop=10
-Creatine monohydrate|creatine|0 0 0 0|scoop=5`;
+Whey protein powder|whey,protein shake|400 80 10 5 1 5 300|scoop=30
+Plant protein powder|vegan protein|380 75 8 7 5 1 900|scoop=33
+Mass gainer||380 15 75 2 1.5 15 250|scoop=75
+Protein bar||333 33 37 12 8 8 230|bar=60
+Collagen peptides|collagen|360 90 0 0 0 0 200|scoop=10
+Creatine monohydrate|creatine|0 0 0 0 0 0 0|scoop=5
+Pre-workout powder|preworkout|50 0 10 0 0 2 300|scoop=10
+Electrolyte drink powder|oral rehydration|60 0 15 0 0 12 1500|sachet=10`;
 const FCATS=[],FDB=[],FBY={};
 (()=>{let cat=null;FOOD_TEXT.split("\n").forEach(l=>{l=l.trim();if(!l)return;
   if(l[0]==="#"){const sp=l.indexOf(" ");cat={id:l.slice(1,sp),name:l.slice(sp+1)};FCATS.push(cat);return}
-  const [name,al,nut,un,base]=l.split("|");const [k,p,c,f]=nut.split(" ").map(Number),b=base==="ml"?"ml":"g";
+  const [name,al,nut,un,base]=l.split("|");const [k,p,c,f,fi,su,na]=nut.split(" ").map(Number),b=base==="ml"?"ml":"g";
   const units=[...(un?un.split(";").map(s=>{const i=s.lastIndexOf("=");return{n:s.slice(0,i),g:+s.slice(i+1)}}):[]),{n:b,g:1},b==="g"?{n:"oz",g:28.35}:{n:"fl oz",g:29.57}];
-  const d={id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),name,al:al?al.split(","):[],cat:cat.id,k,p,c,f,b,units};FDB.push(d);FBY[d.id]=d})})();
+  const d={id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),name,al:al?al.split(","):[],cat:cat.id,k,p,c,f,fi,su,na,b,units};FDB.push(d);FBY[d.id]=d})})();
 const r2=v=>Math.round(v*10000)/10000;
 const ulabel=(u,b)=>u.n===b?b:`${u.n} (${Math.round(u.g)} ${b})`;
-function dbF(d){return{fid:d.id,name:d.name,cat:d.cat,b:d.b,per100:{k:d.k,p:d.p,c:d.c,f:d.f},
-  units:d.units.map(u=>({n:u.n,label:ulabel(u,d.b),base:u.n===d.b,k:r2(d.k*u.g/100),p:r2(d.p*u.g/100),c:r2(d.c*u.g/100),f:r2(d.f*u.g/100)}))}}
+const xn=(v,g)=>isNum(v)?r2(v*g/100):undefined;
+function dbF(d){return{fid:d.id,name:d.name,cat:d.cat,b:d.b,per100:{k:d.k,p:d.p,c:d.c,f:d.f,fi:d.fi,su:d.su,na:d.na},
+  units:d.units.map(u=>({n:u.n,label:ulabel(u,d.b),base:u.n===d.b,k:r2(d.k*u.g/100),p:r2(d.p*u.g/100),c:r2(d.c*u.g/100),f:r2(d.f*u.g/100),fi:xn(d.fi,u.g),su:xn(d.su,u.g),na:xn(d.na,u.g)}))}}
 function customF(x){const units=[{n:x.serving,label:x.serving,k:+x.kcal||0,p:+x.p||0,c:+x.c||0,f:+x.f||0}];let per100=null;
   if(+x.g>0){const r=1/x.g;per100={k:x.kcal*r*100,p:x.p*r*100,c:x.c*r*100,f:x.f*r*100};units.push({n:"g",label:"g",base:true,k:r2(x.kcal*r),p:r2(x.p*r),c:r2(x.c*r),f:r2(x.f*r)},{n:"oz",label:"oz (28 g)",k:r2(x.kcal*r*28.35),p:r2(x.p*r*28.35),c:r2(x.c*r*28.35),f:r2(x.f*r*28.35)})}
   return{cid:x.name,mine:1,name:x.name,b:"g",per100,units}}
@@ -1471,8 +1705,8 @@ function searchFoods(q){const toks=q.toLowerCase().split(/[\s,]+/).filter(Boolea
 const MEALS=[["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"],["snacks","Snacks"]];
 
 /* ---- diary helpers ---- */
-function addItems(date,arr){setItems(date,[...items(date).map(cl),...arr.map(x=>{const o={id:uid(),meal:x.meal,name:String(x.name||"Food").slice(0,80),serving:String(x.serving||"1 serving").slice(0,48),qty:+x.qty>0?+x.qty:1,kcal:+x.kcal||0,p:+x.p||0,c:+x.c||0,f:+x.f||0};if(x.fid)o.fid=x.fid;if(x.u)o.u=x.u;return o})])}
-const itemFromUnit=(F,u,amt,meal)=>({meal,name:F.name,serving:u.label,qty:amt,kcal:u.k,p:u.p,c:u.c,f:u.f,fid:F.fid,u:u.n});
+function addItems(date,arr){setItems(date,[...items(date).map(cl),...arr.map(x=>{const o={id:uid(),meal:x.meal,name:String(x.name||"Food").slice(0,80),serving:String(x.serving||"1 serving").slice(0,48),qty:+x.qty>0?+x.qty:1,kcal:+x.kcal||0,p:+x.p||0,c:+x.c||0,f:+x.f||0};if(x.fid)o.fid=x.fid;if(x.u)o.u=x.u;["fi","su","na"].forEach(k=>{if(isNum(+x[k])&&x[k]!=null&&x[k]!=="")o[k]=+x[k]});return o})])}
+const itemFromUnit=(F,u,amt,meal)=>({meal,name:F.name,serving:u.label,qty:amt,kcal:u.k,p:u.p,c:u.c,f:u.f,fi:u.fi,su:u.su,na:u.na,fid:F.fid,u:u.n});
 function recentFoods(){const seen=new Set(),out=[];for(const d of Object.keys(S.food).sort().reverse()){for(const x of items(d).slice().reverse()){const k=(x.name+"|"+x.serving).toLowerCase();if(seen.has(k))continue;seen.add(k);out.push(cl(x));if(out.length>=40)return out}}return out}
 function frequentFoods(n=20){const cnt={},last={};Object.keys(S.food).sort().forEach(d=>items(d).forEach(x=>{const k=x.name.toLowerCase();cnt[k]=(cnt[k]||0)+1;last[k]=x}));
   return Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,n).map(k=>({...cl(last[k]),times:cnt[k]}))}
@@ -1503,12 +1737,13 @@ function openFoodSheet(meal){
        <div class="chips" id="fchips" style="margin-top:8px"></div>
        <div id="fprev" class="macro" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px"></div>
        <div id="fbar" style="margin-top:10px"></div>
-       ${F.per100?`<p class="muted mono" style="font-size:11px;margin:10px 0 0">Per 100 ${F.b}: ${n0(F.per100.k)} kcal · P ${n1(F.per100.p)} · C ${n1(F.per100.c)} · F ${n1(F.per100.f)}</p>`:""}
+       <div id="ffacts"></div>
+       ${F.per100?`<p class="muted mono" style="font-size:11px;margin:10px 0 0">Per 100 ${F.b}: ${n0(F.per100.k)} kcal · P ${n1(F.per100.p)} · C ${n1(F.per100.c)} · F ${n1(F.per100.f)}${isNum(F.per100.fi)?` · fiber ${n1(F.per100.fi)} · sugar ${n1(F.per100.su)} · sodium ${n0(F.per100.na)} mg`:""}</p>`:""}
        <div class="row" style="margin-top:14px"><button type="button" class="btn ghost" data-back>Back</button><button type="button" class="btn primary" data-addsel style="flex:1">Add to ${esc(mealName(meal))}</button></div></div>`;
       const ai=sh.querySelector("#famt"),us=sh.querySelector("#funit");
       const up=()=>{F.amt=+ai.value||0;F.ui=+us.value;const u=F.units[F.ui],a=F.amt;
         sh.querySelector("#fprev").innerHTML=[["kcal",u.k,""],["Protein",u.p," g"],["Carbs",u.c," g"],["Fat",u.f," g"]].map(([n,v,s])=>`<div class="m"><span>${n}</span><b class="num">${n===`kcal`?n0(v*a):n1(v*a)}${s}</b></div>`).join("");
-        const kc=[u.p*4,u.c*4,u.f*9],t=kc[0]+kc[1]+kc[2]||1;sh.querySelector("#fbar").innerHTML=`<div style="display:flex;height:8px;border-radius:8px;overflow:hidden;background:var(--track)">${kc.map((v,i)=>`<i style="width:${v/t*100}%;background:${["var(--cyan)","var(--violet)","var(--rose)"][i]}"></i>`).join("")}</div><p class="muted" style="font-size:11px;margin:4px 0 0">${["Protein","Carbs","Fat"].map((n,i)=>`${n} ${Math.round(kc[i]/t*100)}%`).join(" · ")}</p>`};
+        const kc=[u.p*4,u.c*4,u.f*9],t=kc[0]+kc[1]+kc[2]||1;sh.querySelector("#fbar").innerHTML=`<div style="display:flex;height:8px;border-radius:8px;overflow:hidden;background:var(--track)">${kc.map((v,i)=>`<i style="width:${v/t*100}%;background:${["var(--cyan)","var(--violet)","var(--rose)"][i]}"></i>`).join("")}</div><p class="muted" style="font-size:11px;margin:4px 0 0">${["Protein","Carbs","Fat"].map((n,i)=>`${n} ${Math.round(kc[i]/t*100)}%`).join(" · ")}</p>`;sh.querySelector("#ffacts").innerHTML=factsPanel(u,a)};
       const chips=()=>{const u=F.units[+us.value];sh.querySelector("#fchips").innerHTML=(u.base?(F.b==="ml"?[100,250,330,500]:[50,100,150,200,250]):[0.25,0.5,1,1.5,2,3]).map(v=>`<button type="button" data-amt="${v}">${fmtQ(v)}${u.base?" "+F.b:"×"}</button>`).join("")};
       ai.oninput=up;us.onchange=()=>{const was=F.units[F.ui],now=F.units[+us.value];if(!!was.base!==!!now.base)ai.value=defAmt(now);chips();up()};chips();up();return}
     if(tab==="quick"||tab==="new"){
@@ -1572,7 +1807,10 @@ const fmtQ=q=>{q=+q||1;return q%1===0?String(q):String(+q.toFixed(2))};
 function bwFor(date){const t=trendAt(date);return t!=null?t:P().startWeight}
 function macroT(date){const t=targetsFor(date),fp=P().fatPct||0.25,p=t.protein,f=Math.round(t.cal*fp/9);return{cal:t.cal,p,f,c:Math.max(0,Math.round((t.cal-p*4-f*9)/4))}}
 function items(date){return (S.food[date]&&S.food[date].items)||[]}
-function foodTotals(date,meal){const s={kcal:0,p:0,c:0,f:0};items(date).forEach(x=>{if(meal&&x.meal!==meal)return;const q=+x.qty||1;s.kcal+=x.kcal*q;s.p+=x.p*q;s.c+=x.c*q;s.f+=x.f*q});return s}
+function foodTotals(date,meal){const s={kcal:0,p:0,c:0,f:0,fi:0,su:0,na:0,n:0,nx:0};items(date).forEach(x=>{if(meal&&x.meal!==meal)return;const q=+x.qty||1;s.kcal+=x.kcal*q;s.p+=x.p*q;s.c+=x.c*q;s.f+=x.f*q;s.n++;if(isNum(x.fi)){s.fi+=x.fi*q;s.su+=(x.su||0)*q;s.na+=(x.na||0)*q;s.nx++}});return s}
+const DV={f:78,c:275,fi:28,su:50,p:50,na:2300};
+function factsPanel(u,a){if(!isNum(u.fi))return "";const r=(n,v,unit,dv,sub)=>`<div class="fact${sub?" sub":""}"><span>${n}</span><b class="mono">${unit==="mg"?n0(v):n1(v)} ${unit}</b><i class="mono">${dv?Math.round(v/dv*100)+"%":""}</i></div>`;
+  return `<div class="facts"><div class="fact head"><span>Nutrition facts</span><b class="mono">${n0(u.k*a)} kcal</b><i class="mono">% DV</i></div>${r("Total fat",u.f*a,"g",DV.f)}${r("Total carbs",u.c*a,"g",DV.c)}${r("Dietary fiber",u.fi*a,"g",DV.fi,1)}${r("Sugars",u.su*a,"g",DV.su,1)}${r("Protein",u.p*a,"g",DV.p)}${r("Sodium",u.na*a,"mg",DV.na)}<p class="muted" style="font-size:10.5px;margin:6px 0 0">% Daily Value is based on a 2,000 kcal diet.</p></div>`}
 function setItems(date,list){S.food[date]={items:list};queueWrite("food/"+date,S.food[date],300);syncDayFromFood(date)}
 function syncDayFromFood(date){const its=items(date),d={...(S.days[date]||{})};
   if(its.length){const t=foodTotals(date);Object.assign(d,{cal:Math.round(t.kcal),protein:Math.round(t.p),carbs:Math.round(t.c),fat:Math.round(t.f),fromFood:true})}
@@ -1589,6 +1827,7 @@ function renderFood(){
    <div style="min-width:0;display:grid;gap:14px">
     <div class="eqn"><div><b class="num">${n0(mt.cal)}</b><span>Goal</span></div><i>−</i><div><b class="num">${n0(t.kcal)}</b><span>Food</span></div><i>=</i><div><b class="num" style="color:${rem>=0?"var(--good)":"var(--bad)"}">${n0(rem)}</b><span>Remaining</span></div></div>
     <div class="macro">${mc.map(([n,k,tg,col])=>{const v=t[k];return `<div class="m"><span>${n}</span><b class="num">${n0(v)}<small class="muted mono"> / ${n0(tg)} g</small></b><div class="bar" style="margin:6px 0 4px"><i style="width:${clamp(v/(tg||1),0,1)*100}%;background:${col}"></i></div><span>${v<=tg?n0(tg-v)+" g left":n0(v-tg)+" g over"}</span></div>`}).join("")}</div>
+    ${t.nx?`<div class="microrow"><span class="pill ${t.fi>=25?"good":"info"}">Fiber ${n1(t.fi)} / 25 g</span><span class="pill ${t.su>50?"warn":"good"}">Sugar ${n0(t.su)} / 50 g</span><span class="pill ${t.na>2300?"bad":t.na>2000?"warn":"good"}">Sodium ${n0(t.na)} / 2,000 mg</span>${t.nx<t.n?`<span class="muted" style="font-size:11px">from ${t.nx} of ${t.n} foods</span>`:""}</div>`:""}
     <div class="muted" style="font-size:12.5px">Protein so far <b class="mono" style="color:var(--fg)">${n1(t.p/bw)} g/kg</b> at ${n1(bw)} kg body weight · target ${n1(mt.p/bw)} g/kg${!its.length&&isNum(d.cal)?` · <span class="pill info">${n0(d.cal)} kcal typed on the Log tab</span>`:""}</div>
    </div></div>`;
   $("#meals").innerHTML=MEALS.map(([k,n])=>{const list=its.map((x,i)=>[x,i]).filter(([x])=>x.meal===k),mt2=foodTotals(cur,k);
