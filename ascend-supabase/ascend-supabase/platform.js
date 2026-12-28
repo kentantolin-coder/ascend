@@ -180,7 +180,12 @@
     const uid = session.user.id;
     if (lsGet(LSK.uid) && lsGet(LSK.uid) !== uid) { LSK.cache.forEach(lsDel); lsSet(LSK.uid, uid); location.reload(); return }
     lsSet(LSK.uid, uid);
-    const { data: m, error } = await sb.from("members").select("role,name,email,active").eq("user_id", uid).maybeSingle();
+    let { data: m, error } = await sb.from("members").select("role,name,email,active").eq("user_id", uid).maybeSingle();
+    if (!error && !m) { // registered by email but no profile yet: create the athlete profile
+      const meta = session.user.user_metadata || {};
+      const ins = await sb.from("members").insert({ user_id: uid, role: "student", name: String(meta.name || "").slice(0, 80), email: session.user.email || "" });
+      if (!ins.error) ({ data: m, error } = await sb.from("members").select("role,name,email,active").eq("user_id", uid).maybeSingle());
+    }
     if (error || !m) { await sb.auth.signOut(); showLogin("This account isn't set up in Ascend yet. Ask your coach to add you."); return }
     if (m.active === false) { await sb.auth.signOut(); showLogin("This account is paused. Contact your coach."); return }
     Object.assign(SESSION, { uid, role: m.role, email: session.user.email, name: m.name || "" });
@@ -208,6 +213,11 @@
     const rp = e.target.closest("[data-resetpw]"); if (rp) { const id = rp.dataset.resetpw;
       miniDialog(`<h2>Reset athlete password</h2><p class="muted" style="font-size:13px">Set a new password and send it to the athlete. They can change it later in the Me tab.</p><form class="stack"><label class="f">New password<input id="rp1" minlength="8" required value="${genPw()}"></label><p class="dmsg" style="margin:0;color:var(--warn)"></p><div class="row"><button type="button" class="btn ghost" data-x>Cancel</button><button class="btn primary" type="submit" style="flex:1">Set password</button></div></form>`,
         async f => { const pw = f.querySelector("#rp1").value; await admin({ action: "set_password", user_id: id, password: pw }); try { await navigator.clipboard.writeText(pw); toast("Password set and copied") } catch { toast("Password set") } }); return }
+    const mk = e.target.closest("[data-mkcoach]"); if (mk) { const id = mk.dataset.mkcoach, name = mk.dataset.name || "this athlete";
+      miniDialog(`<h2>Make ${esc(name)} a coach?</h2><p style="font-size:13.5px;margin:8px 0 0">Coaches can open the coach console, see <b>every athlete's data</b>, send weekly adjustments, and add, pause or delete athletes. You can remove their coach role at any time.</p><form class="stack" style="margin-top:12px"><p class="dmsg" style="margin:0;color:var(--warn)"></p><div class="row"><button type="button" class="btn ghost" data-x>Cancel</button><button class="btn primary" type="submit" style="flex:1">Make coach</button></div></form>`,
+        async () => { await admin({ action: "set_role", user_id: id, role: "coach" }); toast(name + " is now a coach"); const back = document.querySelector("#v-coach [data-back]"); if (back) back.click(); window.ASCEND.refreshRoster(); renderTeam(true) }); return }
+    const rc = e.target.closest("[data-rmcoach]"); if (rc) { if (!rc.dataset.arm) { rc.dataset.arm = 1; rc.textContent = "Tap to confirm"; return }
+      try { await admin({ action: "set_role", user_id: rc.dataset.rmcoach, role: "student" }); toast("Coach role removed"); window.ASCEND.refreshRoster(); renderTeam(true) } catch (err) { toast(err.message) } return }
     const del = e.target.closest("[data-delstu]"); if (del) { const id = del.dataset.delstu, name = del.dataset.name || "this athlete";
       miniDialog(`<h2 style="color:var(--bad)">Delete ${esc(name)}'s account?</h2><p style="font-size:13.5px;margin:8px 0 0">This permanently deletes their login, profile and <b>every log</b>: daily logs, food diary, workouts, measurements and your adjustments. It can't be undone.</p><p class="muted" style="font-size:12.5px">Want to keep their history? Use <b>Pause access</b> instead.</p><form class="stack"><label class="f">Type DELETE to confirm<input id="dl1" autocomplete="off" required></label><p class="dmsg" style="margin:0;color:var(--warn)"></p><div class="row"><button type="button" class="btn ghost" data-x>Cancel</button><button class="btn primary" type="submit" style="flex:1;background:var(--bad);color:#fff">Delete permanently</button></div></form>`,
         async f => { if (f.querySelector("#dl1").value.trim().toUpperCase() !== "DELETE") throw new Error("Type DELETE in capitals to confirm."); await admin({ action: "delete", user_id: id }); toast(name + "'s account was deleted"); window.ASCEND.lastOut = ""; const back = document.querySelector("#v-coach [data-back]"); if (back) back.click(); window.ASCEND.refreshRoster() }); return }
@@ -224,6 +234,22 @@
       window.ASCEND.lastOut = out.innerHTML = `Created <b>${esc(name)}</b>. Login details copied to your clipboard. Send them privately:<pre class="mono" style="white-space:pre-wrap;margin:8px 0 0;user-select:all">${esc(card)}</pre>`; f.reset(); window.ASCEND.refreshRoster() }
     catch (err) { out.textContent = err.message } b.disabled = false;
   });
+
+  /* ---------------- coach team list ---------------- */
+  let teamHTML = "", teamAt = 0;
+  async function renderTeam(force) {
+    const el = document.getElementById("coachTeam"); if (!el || !sb) return;
+    const paint = () => { const box = document.getElementById("coachTeam"); if (box && teamHTML && box.dataset.filled !== teamHTML) { box.dataset.filled = teamHTML; box.innerHTML = teamHTML } };
+    if (teamHTML && !force && Date.now() - teamAt < 15000) { paint(); return }
+    if (renderTeam.busy) return; renderTeam.busy = true;
+    const { data } = await sb.from("members").select("user_id,name,email,active").eq("role", "coach").order("created_at");
+    teamAt = Date.now();
+    teamHTML = `<div class="row between"><h2>Coaches</h2><span class="muted mono" style="font-size:11px">${(data || []).length} with coach access</span></div>
+      <div class="list" style="margin-top:12px">${(data || []).map(c => `<div class="li" style="cursor:default"><div style="min-width:0"><div class="t">${esc(c.name || c.email)}${c.user_id === SESSION.uid ? ' <span class="pill info" style="font-size:9.5px;padding:1px 6px">you</span>' : ""}</div><div class="s">${esc(c.email)}</div></div>${c.user_id === SESSION.uid ? "" : `<button type="button" class="btn sm ghost" data-rmcoach="${esc(c.user_id)}">Remove coach</button>`}</div>`).join("")}</div>
+      <p class="muted" style="font-size:12px;margin:10px 0 0">To add a coach, open an athlete and tap <b>Make coach</b>.</p>`;
+    renderTeam.busy = false; paint();
+  }
+  new MutationObserver(() => { const el = document.getElementById("coachTeam"); if (el && el.dataset.filled !== teamHTML) renderTeam(false) }).observe(document.documentElement, { childList: true, subtree: true });
 
   /* ---------------- boot ---------------- */
   document.addEventListener("DOMContentLoaded", () => {

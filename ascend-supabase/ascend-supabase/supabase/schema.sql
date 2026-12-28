@@ -65,6 +65,24 @@ do $$ begin
   begin alter publication supabase_realtime add table public.members; exception when duplicate_object then null; end;
 end $$;
 
+-- PUBLIC SIGN-UP. Every new login gets an athlete profile, made by this trigger,
+-- or by the app itself if the trigger is missing (the policy below allows only role 'student').
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.members (user_id, role, name, email)
+  values (new.id, 'student', left(coalesce(new.raw_user_meta_data->>'name', ''), 80), coalesce(new.email, ''))
+  on conflict (user_id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+drop policy if exists "members self register" on public.members;
+create policy "members self register" on public.members for insert
+  with check (user_id = auth.uid() and role = 'student' and active);
+
 -- ---------------------------------------------------------------------------
 -- MAKE YOURSELF THE COACH (run after creating your own user in Authentication -> Users).
 -- Replace the email, then run just this statement:

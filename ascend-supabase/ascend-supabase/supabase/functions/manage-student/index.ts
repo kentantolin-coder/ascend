@@ -47,7 +47,18 @@ Deno.serve(async (req: Request) => {
   const userId = String(body.user_id ?? "");
   if (!userId) return json({ error: "Missing athlete." }, 400);
   const { data: target } = await admin.from("members").select("role").eq("user_id", userId).maybeSingle();
-  if (!target || target.role !== "student") return json({ error: "That athlete wasn't found." }, 404);
+  if (!target) return json({ error: "That person wasn't found." }, 404);
+
+  if (action === "set_role") {
+    const role = body.role === "coach" ? "coach" : "student";
+    if (userId === who.user.id) return json({ error: "You can't change your own role." }, 400);
+    const { error } = await admin.from("members").update({ role, active: true }).eq("user_id", userId);
+    if (error) return json({ error: error.message }, 400);
+    if (role === "coach") await admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
+    return json({ ok: true, role });
+  }
+
+  if (target.role !== "student") return json({ error: "Remove their coach role first." }, 400);
 
   if (action === "set_password") {
     const password = String(body.password ?? "");
@@ -61,6 +72,15 @@ Deno.serve(async (req: Request) => {
     const { error } = await admin.auth.admin.updateUserById(userId, { ban_duration: active ? "none" : "876000h" });
     if (error) return json({ error: error.message }, 400);
     await admin.from("members").update({ active }).eq("user_id", userId);
+    return json({ ok: true });
+  }
+
+  if (action === "delete") {
+    if (userId === who.user.id) return json({ error: "You can't delete your own account." }, 400);
+    await admin.from("docs").delete().eq("owner", userId);
+    await admin.from("members").delete().eq("user_id", userId);
+    const { error } = await admin.auth.admin.deleteUser(userId);
+    if (error && !/not found/i.test(error.message)) return json({ error: error.message }, 400);
     return json({ ok: true });
   }
 
