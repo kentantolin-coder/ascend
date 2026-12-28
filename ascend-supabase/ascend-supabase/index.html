@@ -268,6 +268,7 @@ table.sets{border-collapse:separate;border-spacing:0 6px;margin-top:6px;table-la
 .restbar .num{font-size:22px;min-width:60px}
 .restbar .fill{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .25s linear}
 .subnav-wrap{grid-column:span 12}
+.shareprev{display:grid;place-items:center;margin-top:12px;min-height:120px}.shareprev img{width:100%;max-width:380px;border-radius:18px;border:1px solid var(--line);box-shadow:0 14px 40px var(--shadow)}
 .facts{margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--inset)}
 .fact{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;padding:5px 0;border-top:1px solid var(--hair);font-size:13px}
 .fact.head{border-top:0;font-family:var(--display);font-weight:600}.fact.sub span{padding-left:14px;color:var(--muted)}.fact i{font-style:normal;text-align:right;color:var(--muted);font-size:11.5px}
@@ -407,6 +408,7 @@ button.chip{font:inherit;font-family:var(--mono);font-size:11px;cursor:pointer;c
           <div style="flex:1;min-width:0"><p class="eyebrow" id="tEyebrow" style="margin:0 0 2px">Day</p><h2 id="tDate">–</h2></div>
           <button class="iconbtn" id="nextDay" aria-label="Next day"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
           <button class="btn sm" id="goToday">Today</button>
+          <button class="btn sm" id="shareDay" aria-label="Share your day"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>Share</button>
           <div id="tRing"></div>
         </div>
         <div class="week7" id="week7"></div>
@@ -498,6 +500,7 @@ button.chip{font:inherit;font-family:var(--mono);font-size:11px;cursor:pointer;c
           <div style="flex:1;min-width:0"><p class="eyebrow" style="margin:0 0 2px">Food diary</p><h2 id="fDate">–</h2></div>
           <button type="button" class="iconbtn" data-nav="1" aria-label="Next day"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
           <button type="button" class="btn sm" data-nav="0">Today</button>
+          <button type="button" class="btn sm" id="shareDayF" aria-label="Share your day"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>Share</button>
         </div>
         <div id="fSum"></div>
       </div>
@@ -2516,6 +2519,77 @@ function openPlates(kg){let bar=20;const sh=sheet(`<div class="grab"></div><div 
   sh.querySelector("#pl-kg").oninput=calc;sh.querySelector("#pl-bar").onchange=calc;calc()}
 $("#v-train").addEventListener("click",e=>{const b=e.target.closest("[data-plates]");if(!b||!S.active)return;e.stopPropagation();const ex=S.active.ex[+b.dataset.plates];
   const kg=[...ex.sets].reverse().find(s=>s.kg>0)?.kg||prevFor(ex.n,S.active.id).find(s=>s.kg>0)?.kg;openPlates(kg)},true);
+
+
+/* ================= shareable daily summary ================= */
+function daySummary(date){const d=S.days[date]||{},t=targetsFor(date),mt=macroT(date),ft=foodTotals(date),hasFood=items(date).length>0,ss=season();
+  let st=0;for(let x=date;st<400;x=addD(x,-1)){const v=dayScore(x);if(v!=null&&v>=0.6)st++;else break}
+  return{date,n:diffD(ss.start,date)+1,score:dayScore(date),cal:hasFood?ft.kcal:d.cal,calT:t.cal,p:hasFood?ft.p:d.protein,c:hasFood?ft.c:d.carbs,f:hasFood?ft.f:d.fat,mt,
+    steps:d.steps,stepsT:t.steps,water:+d.water_ml||0,waterT:waterTarget(),weight:d.weight,trend:trendAt(date),workout:!!d.workout,ws:Object.values(S.workouts).filter(w=>w.date===date),
+    streak:st,nick:(P().nick||P().name||"").split(" ")[0],sleep:d.sleep}}
+function summaryText(s){const L=[`ASCEND · ${fmtD(s.date,{weekday:"short",month:"short",day:"numeric"})}`];
+  L.push(`${s.n>=1&&s.n<=100?`Day ${s.n} of 100`:"Daily summary"}${s.score!=null?` · Score ${Math.round(s.score*100)}%`:""}`);
+  if(isNum(s.cal))L.push(`🔥 ${n0(s.cal)} / ${n0(s.calT)} kcal`);
+  if(isNum(s.p))L.push(`🥩 P ${n0(s.p)} g${isNum(s.c)?` · C ${n0(s.c)} g · F ${n0(s.f)} g`:""}`);
+  const mv=[isNum(s.steps)?`👟 ${n0(s.steps)} steps`:"",s.water?`💧 ${(s.water/1000).toFixed(1)} L water`:""].filter(Boolean);if(mv.length)L.push(mv.join(" · "));
+  if(s.ws.length)L.push(`🏋️ ${s.ws.map(w=>`${w.name} · ${n0(w.vol)} kg`).join(", ")}`);else if(s.workout)L.push("🏋️ Workout done");
+  if(isNum(s.weight))L.push(`⚖️ ${n1(s.weight)} kg${s.trend!=null?` (trend ${n2(s.trend)})`:""}`);
+  if(s.streak>1)L.push(`🔥 ${s.streak}-day streak`);L.push("Rise daily. Never settle.");return L.join("\n")}
+async function drawSummary(s){try{await document.fonts.ready}catch{}
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const C={bg1:"#060914",bg2:"#101a3a",fg:"#eaf1ff",mu:"#8e9bbb",cy:"#5ef2ff",vi:"#a184ff",ro:"#ff7ab8",gd:"#4fe3a1",tr:"rgba(150,180,255,.14)",card:"rgba(150,180,255,.08)",line:"rgba(170,200,255,.18)"};
+  const F=(w,sz,fam)=>`${w} ${sz}px ${fam==="d"?'"Chakra Petch","Segoe UI",sans-serif':fam==="m"?'"JetBrains Mono",monospace':'"Inter","Segoe UI",sans-serif'}`;
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+  const T=(t,X,Y,font,col,al)=>{x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.fillText(t,X,Y)};
+  const grad=(x1,y1,x2,y2)=>{const g=x.createLinearGradient(x1,y1,x2,y2);g.addColorStop(0,C.cy);g.addColorStop(.6,C.vi);g.addColorStop(1,C.ro);return g};
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,C.bg2);g.addColorStop(1,C.bg1);x.fillStyle=g;x.fillRect(0,0,W,H);
+  [[120,160,520,"rgba(31,182,214,.35)"],[980,520,560,"rgba(106,70,255,.32)"],[300,1300,520,"rgba(208,70,154,.22)"]].forEach(([cx,cy,r,c])=>{const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,c);rg.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=rg;x.fillRect(0,0,W,H)});
+  x.strokeStyle="rgba(140,180,255,.05)";x.lineWidth=1;for(let i=0;i<W;i+=54){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let i=0;i<H;i+=54){x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
+  // header
+  x.save();x.translate(80,70);x.scale(2.4,2.4);x.lineWidth=2.2;x.lineJoin="round";x.strokeStyle=grad(0,32,32,0);x.beginPath();[[16,2.5],[28,9.3],[28,22.7],[16,29.5],[4,22.7],[4,9.3]].forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.stroke();x.lineWidth=2.8;x.lineCap="round";x.beginPath();x.moveTo(10,11.5);x.lineTo(22,11.5);x.moveTo(16,11.5);x.lineTo(16,24);x.stroke();x.restore();
+  T("ASCEND",175,118,F(700,44,"d"),C.fg);T("RISE DAILY. NEVER SETTLE.",177,150,F(400,18,"m"),C.mu);
+  T(fmtD(s.date,{weekday:"long"}).toUpperCase(),W-80,112,F(400,20,"m"),C.mu,"right");T(fmtD(s.date,{month:"long",day:"numeric",year:"numeric"}),W-80,150,F(600,34,"d"),C.fg,"right");
+  T(`${s.nick?s.nick+" · ":""}${s.n>=1&&s.n<=100?`Day ${s.n} of 100`:"Daily summary"}`,80,250,F(600,52,"d"),C.fg);
+  // score ring
+  const RX=250,RY=470,R=150,sc=s.score??0;x.lineWidth=26;x.strokeStyle=C.tr;x.beginPath();x.arc(RX,RY,R,0,Math.PI*2);x.stroke();
+  if(sc>0){x.strokeStyle=grad(RX-R,RY-R,RX+R,RY+R);x.lineCap="round";x.shadowColor="rgba(94,242,255,.5)";x.shadowBlur=24;x.beginPath();x.arc(RX,RY,R,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,sc));x.stroke();x.shadowBlur=0}
+  T(s.score!=null?Math.round(sc*100)+"%":"–",RX,RY+22,F(700,72,"d"),C.fg,"center");T("HABIT SCORE",RX,RY+62,F(400,18,"m"),C.mu,"center");
+  // calories
+  const cx0=470;T("CALORIES",cx0,360,F(400,20,"m"),C.mu);T(isNum(s.cal)?n0(s.cal):"–",cx0,450,F(700,96,"d"),C.fg);
+  T(`of ${n0(s.calT)} kcal goal`,cx0,495,F(500,28,"b"),C.mu);
+  rr(cx0,525,530,18,9);x.fillStyle=C.tr;x.fill();if(isNum(s.cal)){rr(cx0,525,Math.max(18,530*Math.min(1,s.cal/(s.calT||1))),18,9);x.fillStyle=grad(cx0,0,cx0+530,0);x.fill()}
+  const rem=isNum(s.cal)?s.calT-s.cal:null;if(rem!=null)T(rem>=0?`${n0(rem)} kcal left`:`${n0(-rem)} kcal over`,cx0,590,F(600,26,"b"),rem>=0?C.gd:C.ro);
+  // macros
+  const MY=690;T("MACROS",80,MY,F(400,20,"m"),C.mu);
+  [["Protein",s.p,s.mt.p,C.cy],["Carbs",s.c,s.mt.c,C.vi],["Fat",s.f,s.mt.f,C.ro]].forEach(([n,v,tg,col],i)=>{const X=80+i*315,Y=MY+30;rr(X,Y,290,150,26);x.fillStyle=C.card;x.fill();x.strokeStyle=C.line;x.lineWidth=2;x.stroke();
+    T(n,X+26,Y+48,F(500,24,"b"),C.mu);T(isNum(v)?n0(v)+" g":"–",X+26,Y+100,F(700,46,"d"),C.fg);T(`/ ${n0(tg)}`,X+264,Y+100,F(400,20,"m"),C.mu,"right");
+    rr(X+26,Y+118,238,10,5);x.fillStyle=C.tr;x.fill();if(isNum(v)){rr(X+26,Y+118,Math.max(10,238*Math.min(1,v/(tg||1))),10,5);x.fillStyle=col;x.fill()}});
+  // tiles
+  const tiles=[["STEPS",isNum(s.steps)?n0(s.steps):"–",`goal ${n0(s.stepsT)}`],["WATER",s.water?(s.water/1000).toFixed(1)+" L":"–",`goal ${(s.waterT/1000).toFixed(1)} L`],
+    ["WORKOUT",s.ws.length?s.ws[0].name.slice(0,16):s.workout?"Done":"Rest day",s.ws.length?`${n0(s.ws.reduce((a,w)=>a+(w.vol||0),0))} kg lifted`:s.workout?"workout logged":"recovery"],
+    ["WEIGHT",isNum(s.weight)?n1(s.weight)+" kg":s.trend!=null?n1(s.trend)+" kg":"–",s.trend!=null?`trend ${n2(s.trend)} kg`:"morning weigh-in"]];
+  tiles.forEach(([l,v,sub],i)=>{const X=80+(i%2)*470,Y=930+Math.floor(i/2)*170;rr(X,Y,450,150,26);x.fillStyle=C.card;x.fill();x.strokeStyle=C.line;x.lineWidth=2;x.stroke();
+    T(l,X+28,Y+44,F(400,20,"m"),C.mu);T(v,X+28,Y+100,F(700,44,"d"),C.fg);T(sub,X+422,Y+100,F(500,22,"b"),C.mu,"right")});
+  // footer
+  if(s.streak>1){rr(80,1270,260,50,25);x.fillStyle="rgba(79,227,161,.14)";x.fill();T(`🔥 ${s.streak}-day streak`,210,1304,F(600,24,"b"),C.gd,"center")}
+  const host=/^https?:$/.test(location.protocol)&&!/claude/i.test(location.host)?location.host:"";T(host||"Built with Ascend",W-80,1304,F(400,20,"m"),C.mu,"right");
+  return cv}
+async function openShareDay(date){const s=daySummary(date),text=summaryText(s);
+  const sh=sheet(`<div class="grab"></div><div class="row between"><h2>Share your day</h2><button type="button" class="btn sm ghost" data-close>Close</button></div>
+   <div class="shareprev"><p class="muted pulse" id="shWait">Making your summary…</p><img id="shImg" alt="Daily summary for ${esc(fmtD(date))}" hidden></div>
+   <div class="row" style="margin-top:14px"><button type="button" class="btn primary" id="shShare" style="flex:1 1 140px">Share</button><button type="button" class="btn" id="shSave">Save image</button><button type="button" class="btn" id="shCopy">Copy text</button></div>
+   <label class="f" style="margin-top:12px">Text version<textarea id="shText" readonly style="min-height:150px;font-family:var(--mono);font-size:12.5px">${esc(text)}</textarea></label>`);
+  const cv=await drawSummary(s);const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const fname=`ascend-${date}.png`;
+  const img=sh.querySelector("#shImg");img.src=cv.toDataURL("image/png");img.hidden=false;sh.querySelector("#shWait").remove();
+  const file=blob&&new File([blob],fname,{type:"image/png"}),canFiles=!!(file&&navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]})}catch{return false}})());
+  if(!canFiles&&!navigator.share)sh.querySelector("#shShare").hidden=true;
+  sh.querySelector("#shShare").onclick=async()=>{try{if(canFiles)await navigator.share({files:[file],text});else await navigator.share({text})}catch(e){if(e&&e.name!=="AbortError")toast("Sharing isn't available here. Save the image or copy the text instead.")}};
+  sh.querySelector("#shSave").onclick=async()=>{const dl=await (window.claude?.use?.("downloads")??Promise.resolve(null)).catch(()=>null);
+    if(dl){try{await dl.save({filename:fname,data:blob});toast("Image saved")}catch{toast("The image wasn't saved")}return}
+    const a=Object.assign(document.createElement("a"),{href:img.src,download:fname});document.body.appendChild(a);a.click();a.remove();toast("Image saved")};
+  sh.querySelector("#shCopy").onclick=async()=>{try{await navigator.clipboard.writeText(text);toast("Summary copied")}catch{const t=sh.querySelector("#shText");t.focus();t.select();toast("Press Ctrl+C to copy")}}}
+$("#shareDay").addEventListener("click",()=>openShareDay(cur||today()));
+$("#shareDayF").addEventListener("click",()=>openShareDay(cur||today()));
 
 /* ================= boot ================= */
 setSync("", cache?"Offline copy":"Loading");
