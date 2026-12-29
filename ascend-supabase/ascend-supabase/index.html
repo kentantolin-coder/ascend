@@ -268,6 +268,11 @@ table.sets{border-collapse:separate;border-spacing:0 6px;margin-top:6px;table-la
 .restbar .num{font-size:22px;min-width:60px}
 .restbar .fill{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .25s linear}
 .subnav-wrap{grid-column:span 12}
+.avatar.avimg{padding:0;overflow:hidden;background:var(--track)}.avatar.avimg img{width:100%;height:100%;object-fit:cover;display:block}
+#meAvatar{all:unset;cursor:pointer;border-radius:12px;display:inline-flex}#meAvatar .avatar{border-radius:50%;box-shadow:0 0 0 2px var(--line-hi)}
+#meAvatar:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.avrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}.avrow .avatar{border-radius:50%;box-shadow:0 0 0 3px var(--line-hi)}
+
 .mmbox,.mmpair,.mmlegend{--mm-off:color-mix(in srgb,var(--fg) 16%,transparent)}
 .mmsil{fill:color-mix(in srgb,var(--fg) 7%,transparent);stroke:color-mix(in srgb,var(--fg) 18%,transparent);stroke-width:.6}
 .mmbox{margin:6px 0 4px}
@@ -345,6 +350,7 @@ button.chip{font:inherit;font-family:var(--mono);font-size:11px;cursor:pointer;c
     <div class="sp"></div>
     <a class="chip" id="roleLink" href="#coach" hidden>Coach console</a>
     <button type="button" class="chip" id="themeBtn" aria-label="Change theme" title="Theme"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" id="themeIco"></svg><span id="themeTxt">Auto</span></button>
+    <a id="meAvatar" href="#profile" aria-label="My profile" hidden></a>
     <span class="chip" id="sync"><span class="dot"></span><span id="syncTxt">Loading</span></span>
   </header>
 
@@ -551,6 +557,7 @@ button.chip{font:inherit;font-family:var(--mono);font-size:11px;cursor:pointer;c
     <form id="profForm" class="grid">
       <div class="g s6">
         <p class="eyebrow">Identity</p>
+        <div class="avrow"><div id="avPreview"></div><div class="stack" style="gap:6px"><div class="row" style="gap:8px"><label class="btn sm primary" for="avFile">Upload photo</label><input type="file" id="avFile" accept="image/*" hidden><button type="button" class="btn sm ghost" id="avRemove" hidden>Remove</button></div><span class="muted" style="font-size:12px">Square crop, shown to you and your coach.</span></div></div>
         <div class="f2">
           <label class="f">Name<input id="p-name"></label>
           <label class="f">Nickname<input id="p-nick"></label>
@@ -992,7 +999,7 @@ function renderBody(){
 function renderProfile(){
   const p=P(),t=targetsFor(today());
   const set=(id,v)=>{const el=$(id);if(document.activeElement!==el)el.value=v??""};
-  set("#p-name",p.name);set("#p-nick",p.nick);set("#p-sex",p.sex);set("#p-age",p.age);set("#p-height",p.height);set("#p-start",p.startWeight);
+  renderMyAvatar();set("#p-name",p.name);set("#p-nick",p.nick);set("#p-sex",p.sex);set("#p-age",p.age);set("#p-height",p.height);set("#p-start",p.startWeight);
   set("#p-season",p.seasonStart);set("#p-mode",p.mode);set("#p-act",String(p.activity));set("#p-gmin",p.goals.min);set("#p-gtar",p.goals.target);set("#p-gdream",p.goals.dream);
   set("#t-steps",t.steps);set("#t-cal",t.cal);set("#t-protein",t.protein);set("#t-workouts",t.workouts);set("#t-water",waterTarget());set("#p-vision",p.vision);
   set("#p-gkg",String(p.gkg||2));set("#p-fat",String(p.fatPct||0.25));$("#p-pauto").setAttribute("aria-pressed",!!p.proteinAuto);$("#t-protein").disabled=!!p.proteinAuto;
@@ -1008,7 +1015,7 @@ function renderProfile(){
   <div class="meter" style="grid-template-columns:1fr auto"><span>Protein (1.6–2.2 g/kg)</span><b class="mono" style="color:var(--cyan)">${n0(lw*1.6)}–${n0(lw*2.2)} g</b></div>`;
   $("#dataInfo").textContent=`${Object.keys(S.days).length} days · ${Object.keys(S.meas).length} measurements · ${S.mode==="cloud"?"synced to your account across phone and web":"saved on this device only"}`;
 }
-function renderAll(){_trend=null;const v=view();if(v==="dash")renderDash();if(v==="today")renderToday();if(v==="weeks")renderWeeks();if(v==="body")renderBody();if(v==="profile")renderProfile();if(v==="food")renderFood();if(v==="train")renderTrain();if(v==="coach")renderCoachView()}
+function renderAll(){renderMyAvatar();_trend=null;const v=view();if(v==="dash")renderDash();if(v==="today")renderToday();if(v==="weeks")renderWeeks();if(v==="body")renderBody();if(v==="profile")renderProfile();if(v==="food")renderFood();if(v==="train")renderTrain();if(v==="coach")renderCoachView()}
 
 /* ================= routing ================= */
 const VIEWS=["dash","today","food","train","weeks","body","profile","coach"];
@@ -2517,7 +2524,7 @@ function withData(D,fn){const ks=Object.keys(EMPTY()),keep={};ks.forEach(k=>keep
 function summaryNow(){const A=lastLogged(),p=P(),tw=trendAt(A),t7=trendAt(addD(A,-7)),L7=[],sc=[];
   for(let i=0;i<7;i++){const d=S.days[addD(A,-i)];if(d)L7.push(d);const v=dayScore(addD(A,-i));if(v!=null)sc.push(v)}
   const t=targetsFor(A),bw=bwFor(A),ap=avg(L7.map(d=>d.protein)),r1=v=>v==null||isNaN(v)?null:Math.round(v);
-  return{name:p.name||"",nick:p.nick||"",sex:p.sex||"",mode:p.mode||"",seasonStart:p.seasonStart||"",goal:p.goals?p.goals.target:null,startWeight:p.startWeight??null,
+  return{avatar:avSrc(p.avatar)||null,name:p.name||"",nick:p.nick||"",sex:p.sex||"",mode:p.mode||"",seasonStart:p.seasonStart||"",goal:p.goals?p.goals.target:null,startWeight:p.startWeight??null,
     trend:tw!=null?+tw.toFixed(2):null,rate:tw!=null&&t7!=null?+((tw-t7)/t7*100).toFixed(2):null,score7:sc.length?Math.round(avg(sc)*100):null,
     lastLog:Object.keys(S.days).length?A:null,kcal7:r1(avg(L7.map(d=>d.cal))),calT:t.cal,protein7:r1(ap),proteinT:t.protein,steps7:r1(avg(L7.map(d=>d.steps))),stepsT:t.steps,
     workouts7:L7.filter(d=>d.workout).length,workoutsT:t.workouts,gkg:ap?+(ap/bw).toFixed(2):null,sleep7:avg(L7.map(d=>d.sleep))!=null?+avg(L7.map(d=>d.sleep)).toFixed(1):null}}
@@ -2545,7 +2552,7 @@ function renderRoster(){
   <div class="g hud"><div class="banner"><div><p class="eyebrow"><b>●</b> Ascend Command</p><h1 style="font-size:clamp(24px,4.4vw,36px)">Your athletes</h1><p class="muted" style="margin:6px 0 0">Every log, meal and set your athletes record, with a weekly adjustment for each.</p></div>
    <div class="row" style="gap:26px">${[["Athletes",list.length],["On track",cnt("good")],["Attention",cnt("warn")],["Inactive",cnt("bad")]].map(([l,v])=>`<div><p class="eyebrow" style="margin:0">${l}</p><b class="num" style="font-size:26px">${v}</b></div>`).join("")}</div></div></div>
   ${list.map(s=>{const [stx,cls]=statusOf(s),nm=stuName(s.id,s),r=s.rate,dn=s.seasonStart?clamp(diffD(s.seasonStart,today())+1,0,100):null;
-   return `<button type="button" class="g rcard s4" data-stu="${esc(s.id)}"><div class="row" style="flex-wrap:nowrap"><span class="avatar">${esc(initials(nm))}</span><div style="min-width:0;flex:1"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nm)}</b><span class="muted" style="font-size:12px">${esc({cut:"Fat loss",bulk:"Lean bulk",maintain:"Recomp"}[s.mode]||"No goal yet")}${dn!=null?` · day ${dn}/100`:""}</span></div><span class="pill ${cls}">${esc(stx)}</span></div>
+   return `<button type="button" class="g rcard s4" data-stu="${esc(s.id)}"><div class="row" style="flex-wrap:nowrap">${avHTML(s.avatar,nm,42)}<div style="min-width:0;flex:1"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nm)}</b><span class="muted" style="font-size:12px">${esc({cut:"Fat loss",bulk:"Lean bulk",maintain:"Recomp"}[s.mode]||"No goal yet")}${dn!=null?` · day ${dn}/100`:""}</span></div><span class="pill ${cls}">${esc(stx)}</span></div>
     <div class="rgrid"><div><span>Trend</span><b class="num">${s.trend!=null?n1(s.trend)+" kg":"–"}</b><small class="${r==null?"muted":""}">${r!=null?sgn(r)+"%/wk":"no data"}</small></div>
      <div><span>Score 7d</span><b class="num">${s.score7!=null?s.score7+"%":"–"}</b><small>habits</small></div>
      <div><span>Calories</span><b class="num">${n0(s.kcal7)}</b><small>of ${n0(s.calT)}</small></div>
@@ -2590,7 +2597,7 @@ function renderStudentDetail(){const id=coachSel,D=studentData();
     const tile=(l,v,sub)=>`<div class="g kpi s3"><p class="eyebrow">${l}</p><div class="v num" style="font-size:24px">${v}</div><div class="sub">${sub}</div></div>`;
     const v=k=>dr[k]!=null?dr[k]:sg.nt[k];
     return `<div class="grid">
-    <div class="g hud"><div class="banner"><div class="row" style="flex-wrap:nowrap;min-width:0"><button type="button" class="iconbtn" data-back aria-label="All athletes"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="avatar" style="width:52px;height:52px;font-size:18px">${esc(initials(nm))}</span>
+    <div class="g hud"><div class="banner"><div class="row" style="flex-wrap:nowrap;min-width:0"><button type="button" class="iconbtn" data-back aria-label="All athletes"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>${avHTML(p.avatar,nm,52)}
      <div style="min-width:0"><h1 style="font-size:clamp(20px,3.6vw,30px)">${esc(nm)}</h1><p class="muted" style="margin:2px 0 0;font-size:13px">${esc({cut:"Fat loss",bulk:"Lean bulk",maintain:"Recomp"}[p.mode]||"")} · ${esc(p.sex||"")}${p.age?", "+esc(p.age):""} · goal ${esc(p.goals?.target??"–")} kg · day ${clamp(dn,0,100)}/100 · last log ${s.lastLog?esc(fmtD(s.lastLog)):"never"}</p></div></div><div class="row"><span class="pill ${cls}" style="font-size:12px">${esc(stx)}</span>${id!=="__me"?`<button type="button" class="btn sm" data-resetpw="${esc(id)}">Reset password</button><button type="button" class="btn sm ghost" data-active="${esc(id)}" data-on="${roster[id]&&roster[id].active===false?0:1}">${roster[id]&&roster[id].active===false?"Reactivate":"Pause access"}</button><button type="button" class="btn sm ghost" style="color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)" data-delstu="${esc(id)}" data-name="${esc(nm)}">Delete account</button><button type="button" class="btn sm ghost" data-mkcoach="${esc(id)}" data-name="${esc(nm)}">Make coach</button>`:""}</div></div></div>
     ${!hasData?`<div class="g empty">No logs yet. Data appears here as soon as this athlete starts logging.</div>`:""}
     ${tile("Trend weight",s.trend!=null?n2(s.trend)+" kg":"–",s.rate!=null?`<span class="pill ${"info"}">${sgn(s.rate)}%/wk</span>`:"needs weigh-ins")}
@@ -2699,7 +2706,7 @@ function daySummary(date){const d=S.days[date]||{},t=targetsFor(date),mt=macroT(
   let st=0;for(let x=date;st<400;x=addD(x,-1)){const v=dayScore(x);if(v!=null&&v>=0.6)st++;else break}
   return{date,n:diffD(ss.start,date)+1,score:dayScore(date),cal:hasFood?ft.kcal:d.cal,calT:t.cal,p:hasFood?ft.p:d.protein,c:hasFood?ft.c:d.carbs,f:hasFood?ft.f:d.fat,mt,
     steps:d.steps,stepsT:t.steps,water:+d.water_ml||0,waterT:waterTarget(),weight:d.weight,trend:trendAt(date),workout:!!d.workout,ws:Object.values(S.workouts).filter(w=>w.date===date),
-    streak:st,nick:(P().nick||P().name||"").split(" ")[0],sleep:d.sleep}}
+    streak:st,nick:(P().nick||P().name||"").split(" ")[0],sleep:d.sleep,avatar:avSrc(P().avatar)}}
 function summaryText(s){const L=[`ASCEND · ${fmtD(s.date,{weekday:"short",month:"short",day:"numeric"})}`];
   L.push(`${s.n>=1&&s.n<=100?`Day ${s.n} of 100`:"Daily summary"}${s.score!=null?` · Score ${Math.round(s.score*100)}%`:""}`);
   if(isNum(s.cal))L.push(`🔥 ${n0(s.cal)} / ${n0(s.calT)} kcal`);
@@ -2722,7 +2729,8 @@ async function drawSummary(s){try{await document.fonts.ready}catch{}
   x.save();x.translate(80,70);x.scale(2.4,2.4);x.lineWidth=2.2;x.lineJoin="round";x.strokeStyle=grad(0,32,32,0);x.beginPath();[[16,2.5],[28,9.3],[28,22.7],[16,29.5],[4,22.7],[4,9.3]].forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.stroke();x.lineWidth=2.8;x.lineCap="round";x.beginPath();x.moveTo(10,11.5);x.lineTo(22,11.5);x.moveTo(16,11.5);x.lineTo(16,24);x.stroke();x.restore();
   T("ASCEND",175,118,F(700,44,"d"),C.fg);T("RISE DAILY. NEVER SETTLE.",177,150,F(400,18,"m"),C.mu);
   T(fmtD(s.date,{weekday:"long"}).toUpperCase(),W-80,112,F(400,20,"m"),C.mu,"right");T(fmtD(s.date,{month:"long",day:"numeric",year:"numeric"}),W-80,150,F(600,34,"d"),C.fg,"right");
-  T(`${s.nick?s.nick+" · ":""}${s.n>=1&&s.n<=100?`Day ${s.n} of 100`:"Daily summary"}`,80,250,F(600,52,"d"),C.fg);
+  let nameX=80;if(s.avatar){try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=s.avatar});x.save();x.beginPath();x.arc(116,232,36,0,Math.PI*2);x.closePath();x.clip();x.drawImage(im,80,196,72,72);x.restore();x.strokeStyle=C.line;x.lineWidth=3;x.beginPath();x.arc(116,232,37,0,Math.PI*2);x.stroke();nameX=172}catch{}}
+  T(`${s.nick?s.nick+" · ":""}${s.n>=1&&s.n<=100?`Day ${s.n} of 100`:"Daily summary"}`,nameX,250,F(600,52,"d"),C.fg);
   // score ring
   const RX=250,RY=470,R=150,sc=s.score??0;x.lineWidth=26;x.strokeStyle=C.tr;x.beginPath();x.arc(RX,RY,R,0,Math.PI*2);x.stroke();
   if(sc>0){x.strokeStyle=grad(RX-R,RY-R,RX+R,RY+R);x.lineCap="round";x.shadowColor="rgba(94,242,255,.5)";x.shadowBlur=24;x.beginPath();x.arc(RX,RY,R,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,sc));x.stroke();x.shadowBlur=0}
@@ -2806,6 +2814,23 @@ document.addEventListener("pointerdown",e=>{const el=e.target.closest(".mm3d");i
   const up=()=>{el.removeEventListener("pointermove",mv);card.classList.remove("drag");const s=Math.round(a/180)*180;el.dataset.ang=s;card.style.transform=`rotateY(${s}deg)`};
   el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up,{once:true});el.addEventListener("pointercancel",up,{once:true})});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mmflip]");if(!b)return;const el=b.closest(".mmbox").querySelector(".mm3d"),a=(+el.dataset.ang||0)+180;el.dataset.ang=a;el.querySelector(".mmcard").style.transform=`rotateY(${a}deg)`});
+
+
+/* ================= profile pictures ================= */
+const AV_OK=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const avSrc=v=>typeof v==="string"&&v.length<200000&&AV_OK.test(v)?v:"";
+function avHTML(src,name,size,extra){src=avSrc(src);const st=`width:${size}px;height:${size}px;font-size:${Math.round(size*0.38)}px;${extra||""}`;
+  return src?`<span class="avatar avimg" style="${st}"><img src="${src}" alt=""></span>`:`<span class="avatar" style="${st}">${esc(initials(name||"?"))}</span>`}
+function renderMyAvatar(){const p=P(),nm=p.nick||p.name||"Me";const hb=$("#meAvatar");if(hb){hb.innerHTML=avHTML(p.avatar,nm,30);hb.hidden=!S.profile}
+  const pv=$("#avPreview");if(pv){pv.innerHTML=avHTML(p.avatar,nm,84);$("#avRemove").hidden=!avSrc(p.avatar)}}
+async function fileToAvatar(file){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const s=Math.min(img.naturalWidth,img.naturalHeight),N=256,c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d");
+  x.imageSmoothingQuality="high";x.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,N,N);return c.toDataURL("image/jpeg",0.82)}finally{URL.revokeObjectURL(url)}}
+$("#avFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(!/^image\//.test(f.type)){toast("Choose a photo (JPG, PNG or HEIC saved as JPG)");return}
+  try{const av=await fileToAvatar(f);S.profile={...cl(P()),avatar:av};saveProfile();renderMyAvatar();toast("Profile picture updated")}
+  catch{toast("Couldn't read that photo. Try a JPG or PNG.")}});
+$("#avRemove").addEventListener("click",()=>{const p=cl(P());delete p.avatar;S.profile=p;saveProfile();renderMyAvatar();toast("Profile picture removed")});
 
 /* ================= boot ================= */
 setSync("", cache?"Offline copy":"Loading");
