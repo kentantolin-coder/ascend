@@ -268,6 +268,24 @@ table.sets{border-collapse:separate;border-spacing:0 6px;margin-top:6px;table-la
 .restbar .num{font-size:22px;min-width:60px}
 .restbar .fill{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .25s linear}
 .subnav-wrap{grid-column:span 12}
+.mmbox,.mmpair,.mmlegend{--mm-off:color-mix(in srgb,var(--fg) 16%,transparent)}
+.mmsil{fill:color-mix(in srgb,var(--fg) 7%,transparent);stroke:color-mix(in srgb,var(--fg) 18%,transparent);stroke-width:.6}
+.mmbox{margin:6px 0 4px}
+.mm3d{perspective:900px;width:min(170px,46vw);margin:0 auto;touch-action:pan-y;cursor:grab;user-select:none}
+.mmcard{position:relative;aspect-ratio:120/276;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.mmcard.drag{transition:none}.mm3d:active{cursor:grabbing}
+.mmface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;justify-items:center;align-content:start;filter:drop-shadow(0 10px 18px var(--shadow))}
+.mmface.back{transform:rotateY(180deg)}
+.mmface svg,.mmpair svg{width:100%;height:auto;display:block}
+.mmface span,.mmpair figcaption{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mmpair{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:300px;margin:8px auto 0}.mmpair figure{margin:0;text-align:center}
+.mmlegend{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:8px}
+.mmlegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.mmgrad{display:inline-block;width:90px;height:8px;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 25%,var(--mm-off)),var(--bad))}
+.mchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.mchips span{font-size:10.5px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--fg)}
+.mchips span.s{background:var(--inset);color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.mmcard{transition:none}}
+
 .shareprev{display:grid;place-items:center;margin-top:12px;min-height:120px}.shareprev img{width:100%;max-width:380px;border-radius:18px;border:1px solid var(--line);box-shadow:0 14px 40px var(--shadow)}
 .facts{margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--inset)}
 .fact{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;padding:5px 0;border-top:1px solid var(--hair);font-size:13px}
@@ -2196,7 +2214,7 @@ function renderActive(){const a=S.active,tt=activeTotals();
   ${a.ex.map(exCard).join("")||`<div class="g empty">Add your first exercise to start logging sets.</div>`}
   <div class="g"><div class="row"><button type="button" class="btn primary" data-w="addex">+ Add exercise</button><button type="button" class="btn" data-w="saver">${a.routineId&&S.routines[a.routineId]?"Update routine":"Save as routine"}</button></div></div></div>`}
 function exCard(e,ei){const info=exInfo(e.n),dur=info.t==="dur",prev=prevFor(e.n,S.active.id);let wn=0;
-  return `<div class="g" data-ei="${ei}"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><button type="button" class="figbtn" data-info="${esc(e.n)}" aria-label="How to do ${esc(e.n)}">${fig(e.n,54)}</button><div style="min-width:0;flex:1"><h3 style="font-size:16px;color:var(--cyan)">${esc(e.n)}</h3><span class="muted" style="font-size:11.5px">${esc(info.m)}${e.reps?" · target "+esc(e.reps)+(dur?"":" reps"):""}</span></div>
+  return `<div class="g" data-ei="${ei}"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><button type="button" class="figbtn" data-info="${esc(e.n)}" aria-label="How to do ${esc(e.n)}">${fig(e.n,54)}</button><div style="min-width:0;flex:1"><h3 style="font-size:16px;color:var(--cyan)">${esc(e.n)}</h3><span class="muted" style="font-size:11.5px">${esc(info.m)}${e.reps?" · target "+esc(e.reps)+(dur?"":" reps"):""}</span>${(()=>{const m=musclesOf(e.n);return `<div class="mchips">${m.p.map(id=>`<span>${MNAME[id]}</span>`).join("")}${m.s.slice(0,2).map(id=>`<span class="s">${MNAME[id]}</span>`).join("")}</div>`})()}</div>
    <div class="row" style="gap:6px;flex-wrap:nowrap">${/barbell|front squat|close-grip|good morning|t-bar/i.test(e.n)?`<button type="button" class="btn sm ghost" data-plates="${ei}" title="Plate calculator">Plates</button>`:""}<button type="button" class="btn sm ghost" data-act="rest" title="Rest timer">${fmtSec(e.rest)}</button><button type="button" class="btn sm ghost" data-act="up" aria-label="Move exercise up">↑</button><button type="button" class="btn sm ghost" data-act="rm" aria-label="Remove exercise">✕</button></div></div>
    <input data-act="note" placeholder="Add a note (seat height, grip, cues)" value="${esc(e.note||"")}" style="margin-top:8px;font-size:13px;padding:7px 10px">
    <table class="sets"><thead><tr><th>Set</th><th>Previous</th><th>${dur?"min":info.t==="bw"?"+kg":"kg"}</th><th>${dur?"km":"Reps"}</th><th><span class="sr">Done</span></th></tr></thead><tbody>
@@ -2224,6 +2242,7 @@ function finishWorkout(){const a=S.active;
   sheet(`<div class="grab"></div><div style="text-align:center;display:grid;justify-items:center;gap:6px"><p class="eyebrow" style="margin:0"><b>●</b> Workout complete</p><h2 style="font-size:24px">${esc(w.name)}</h2>${ring(Math.min(1,c/tg),124,`${c}/${tg}`,"THIS WEEK",8)}</div>
    <div class="row" style="justify-content:center;gap:28px;margin:14px 0">${[["Duration",w.dur+" min"],["Volume",n0(w.vol)+" kg"],["Sets",w.sets]].map(([l,v])=>`<div style="text-align:center"><p class="eyebrow" style="margin:0">${l}</p><b class="num" style="font-size:22px">${v}</b></div>`).join("")}</div>
    ${prs.length?`<div class="coach">${prs.map(x=>`<div>${ICON.up}<span class="pr">New record · ${esc(x)}</span></div>`).join("")}</div>`:`<p class="muted" style="text-align:center">No new records today. Showing up is how records happen.</p>`}
+   <p class="eyebrow" style="text-align:center;margin:16px 0 0">Muscles worked</p>${workoutHeat(w)}
    <button type="button" class="btn primary" data-close style="width:100%;margin-top:16px">Done</button>`)}
 function weeklyWorkoutsChart(){
   const recent=Object.keys(S.days).filter(d=>S.days[d].workout).sort().pop();
@@ -2259,7 +2278,7 @@ function renderTrainHome(){
   <div class="g s6"><div class="row between"><h2>My routines</h2><span class="muted mono" style="font-size:11px">${routines.length} saved</span></div><div class="stack" style="margin-top:12px">${routines.map(r=>routineCard(r,false)).join("")||`<p class="muted" style="font-size:13px;margin:0">Save any workout as a routine, or copy a template.</p>`}</div></div>
   <div class="g s6"><h2>Program templates</h2><p class="muted" style="font-size:12.5px;margin:4px 0 12px">Starter splits with sets, rep ranges and rest times built in.</p><div class="stack">${TPL.map(r=>routineCard(r,true)).join("")}</div></div>
   <div class="g s8"><h2>Workouts per week</h2><div style="margin-top:12px">${weeklyWorkoutsChart()}</div><div class="legend"><span><i style="background:var(--cyan)"></i>Target met</span><span><i style="background:var(--faint)"></i>Below target</span><span><i style="background:var(--warn)"></i>Weekly target</span></div></div>
-  <div class="g s4"><h2>Sets per muscle · 7 days</h2><p class="muted" style="font-size:12px;margin:4px 0 8px">Working sets. 10–20 a week is the usual growth range.</p>${muscleSets()}</div>
+  <div class="g s4"><h2>Muscles worked · 7 days</h2><p class="muted" style="font-size:12px;margin:4px 0 8px">Working sets per muscle. 10–20 a week is the usual growth range.</p>${weekHeat()}<div style="margin-top:10px">${muscleSets()}</div></div>
   <div class="g s6"><div class="row between"><h2>Exercise progress</h2>${exDone.length?`<select id="progSel" aria-label="Exercise" style="width:auto;max-width:62%">${exDone.map(n=>`<option ${n===progEx?"selected":""}>${esc(n)}</option>`).join("")}</select>`:""}</div><div style="margin-top:12px">${progEx?exProgress(progEx):`<div class="empty">Finish a workout to chart your strength.</div>`}</div></div>
   <div class="g s6"><h2>History</h2><div class="list" style="margin-top:12px">${hist.slice(0,25).map(w=>`<button type="button" class="li" data-wid="${esc(w.id)}"><div style="min-width:0"><div class="t">${esc(w.name)}</div><div class="s">${esc(fmtD(w.date,{weekday:"short",month:"short",day:"numeric"}))} · ${w.dur||0} min · ${n0(w.vol)} kg · ${w.sets||0} sets${(w.prs||[]).length?` · <span class="pr">${w.prs.length} PR</span>`:""}</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join("")||`<div class="empty">Your finished workouts land here with volume, sets and records.</div>`}</div></div>
   </div>`}
@@ -2411,7 +2430,7 @@ const CUES={squat:["Feet about shoulder-width, toes turned out a little","Brace 
  run:["Stay tall and relaxed","Land under your hips with quick, light steps","Keep a pace where you could still talk"]};
 function openExInfo(n){const info=exInfo(n),p=patternOf(n),b=bestFor(n),last=prevFor(n);
   sheet(`<div class="grab"></div><div class="row between"><div style="min-width:0"><p class="eyebrow" style="margin:0">${esc(info.m)}${info.t==="dur"?" · time":info.t==="bw"?" · bodyweight":""}</p><h2>${esc(n)}</h2></div><button type="button" class="btn sm ghost" data-close>Close</button></div>
-   <div style="display:grid;place-items:center;margin:14px 0">${fig(n,168)}</div>
+   ${(()=>{const m=musclesOf(n);return `<div class="row" style="justify-content:center;gap:16px;align-items:flex-start;margin:14px 0;flex-wrap:wrap"><div style="display:grid;place-items:center">${fig(n,150)}</div><div style="flex:1 1 200px;min-width:0">${mm3d(mmLvl(m))}${mmLegend("Primary","Secondary")}</div></div><div class="mchips" style="justify-content:center;margin-bottom:12px">${m.p.map(id=>`<span>${MNAME[id]}</span>`).join("")}${m.s.map(id=>`<span class="s">${MNAME[id]}</span>`).join("")}</div>`})()}
    <p class="eyebrow">How to do it</p><ol style="margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px">${(CUES[p]||[]).map(c=>`<li>${esc(c)}</li>`).join("")}</ol>
    ${b.e1||last.length?`<p class="eyebrow" style="margin-top:16px">Your numbers</p><div class="row" style="gap:24px">${b.e1?`<div><p class="eyebrow" style="margin:0">Best est. 1RM</p><b class="num" style="font-size:20px">${n1(b.e1)} kg</b></div>`:""}${b.kg?`<div><p class="eyebrow" style="margin:0">Heaviest</p><b class="num" style="font-size:20px">${n1(b.kg)} kg</b></div>`:""}${last.length?`<div><p class="eyebrow" style="margin:0">Last session</p><b class="num" style="font-size:16px">${esc(last.filter(s=>s.k!=="w").map(s=>info.t==="dur"?(s.min||0)+" min":(s.kg??0)+"×"+(s.r??0)).join("  "))}</b></div>`:""}</div>`:""}`)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-info]");if(b)openExInfo(b.dataset.info)});
@@ -2744,6 +2763,49 @@ async function openShareDay(date){const s=daySummary(date),text=summaryText(s);
   sh.querySelector("#shCopy").onclick=async()=>{try{await navigator.clipboard.writeText(text);toast("Summary copied")}catch{const t=sh.querySelector("#shText");t.focus();t.select();toast("Press Ctrl+C to copy")}}}
 $("#shareDay").addEventListener("click",()=>openShareDay(cur||today()));
 $("#shareDayF").addEventListener("click",()=>openShareDay(cur||today()));
+
+
+/* ================= muscle map ================= */
+const MNAME={chest:"Chest",fdelt:"Front delts",sdelt:"Side delts",rdelt:"Rear delts",biceps:"Biceps",triceps:"Triceps",forearms:"Forearms",abs:"Abs",obliques:"Obliques",traps:"Traps",lats:"Lats",ubk:"Upper back",lbk:"Lower back",glutes:"Glutes",abductors:"Hip abductors",adductors:"Adductors",quads:"Quads",hams:"Hamstrings",calves:"Calves"};
+const MPAT={hpush:[["chest"],["fdelt","triceps"]],fly:[["chest"],["fdelt"]],pushup:[["chest"],["triceps","fdelt","abs"]],vpush:[["fdelt","sdelt"],["triceps","traps"]],
+  hpull:[["lats","ubk"],["rdelt","biceps","forearms"]],vpull:[["lats"],["biceps","ubk","forearms"]],squat:[["quads","glutes"],["adductors","hams","lbk"]],lunge:[["quads","glutes"],["hams","adductors","calves"]],
+  hinge:[["hams","glutes","lbk"],["ubk","forearms","traps"]],bridge:[["glutes"],["hams","abductors"]],side:[["abductors"],["glutes"]],curl:[["biceps"],["forearms"]],ext:[["triceps"],[]],
+  raise:[["sdelt"],["traps","fdelt"]],core:[["abs"],["obliques"]],calf:[["calves"],[]],legmach:[["quads"],[]],run:[["quads","calves"],["hams","glutes"]]};
+const MOVR=[[/leg curl/i,[["hams"],["calves"]]],[/leg extension|sissy/i,[["quads"],[]]],[/rear delt|face pull|pull-apart/i,[["rdelt","ubk"],["traps"]]],[/shrug/i,[["traps"],["forearms"]]],
+  [/russian twist|bicycle/i,[["obliques","abs"],[]]],[/plank/i,[["abs"],["obliques","fdelt"]]],[/hammer curl/i,[["biceps","forearms"],[]]],[/abduction|lateral walk|side-lying/i,[["abductors"],["glutes"]]],
+  [/back extension|superman/i,[["lbk"],["glutes","hams"]]],[/close-grip|bench dip|^dip$/i,[["triceps","chest"],["fdelt"]]],[/^deadlift/i,[["hams","glutes","lbk"],["traps","forearms","quads","ubk"]]],
+  [/incline|decline push/i,[["chest","fdelt"],["triceps"]]],[/kickback/i,[["glutes"],["hams"]]],[/hanging leg raise|ab wheel|crunch|sit-up/i,[["abs"],["obliques"]]],[/wall sit/i,[["quads"],["glutes"]]],
+  [/cycling|stair/i,[["quads","glutes"],["calves","hams"]]],[/rowing machine/i,[["lats","quads"],["ubk","biceps","hams"]]],[/jump rope/i,[["calves"],["quads","sdelt"]]],[/straight-arm/i,[["lats"],["triceps"]]],
+  [/upright row/i,[["sdelt","traps"],["biceps"]]],[/pike push/i,[["fdelt","triceps"],["sdelt","chest"]]]];
+function musclesOf(n){for(const [re,m] of MOVR)if(re.test(n))return{p:m[0],s:m[1]};const m=MPAT[patternOf(n)]||[[],[]];return{p:m[0],s:m[1]}}
+const MBASE='<ellipse cx="60" cy="20" rx="13" ry="15"/><rect x="54" y="32" width="6" height="10" rx="2"/><path d="M60,40 L38,44 Q33,58 34,74 Q32,100 40,122 L40,136 Q50,140 60,140 Z"/><path d="M36,46 Q24,50 24,62 L21,97 Q24,101 30,99 L35,66 Z"/><path d="M22,99 L17,138 Q20,142 25,140 L31,101 Z"/><ellipse cx="20" cy="147" rx="5" ry="8"/><path d="M40,134 L60,138 L59,196 Q51,200 44,196 Q38,166 40,134 Z"/><path d="M44,198 L57,198 L55,246 Q49,249 46,246 Z"/><ellipse cx="50" cy="252" rx="7" ry="4"/>';
+const MSHP={front:[["traps","M52,41 Q45,44 38,46 L49,48 Z"],["fdelt","M38,45 Q28,48 27,59 Q33,62 37,58 Q41,51 38,45 Z"],["sdelt","M30,47 Q24,52 24,63 L27,64 Q27,54 33,49 Z"],
+  ["chest","M59,50 Q46,46 38,54 Q37,66 42,72 Q52,76 59,72 Z"],["biceps","M25,66 Q22,79 25,92 Q29,95 32,90 Q34,77 32,66 Q28,63 25,66 Z"],["forearms","M23,101 Q19,118 20,134 L25,136 Q30,118 30,103 Z"],
+  ["abs","M51,77 h7 v9 h-7 Z M51,88 h7 v9 h-7 Z M51,99 h7 v9 h-7 Z M51,110 h7 v11 h-7 Z"],["obliques","M42,78 Q38,98 42,118 L49,121 L49,80 Z"],["abductors","M41,127 Q38,139 41,150 L46,139 Z"],
+  ["quads","M43,141 Q40,168 45,192 L54,193 Q57,168 56,143 Z"],["adductors","M56,141 Q59,160 57,179 L59.5,179 L59.5,141 Z"],["calves","M45,204 Q43,222 47,238 L50,238 Q49,220 48,204 Z M51,204 Q56,215 54,232 L52,232 Z"]],
+ back:[["traps","M60,36 L60,84 L54,68 Q49,55 41,46 Q51,42 60,36 Z"],["rdelt","M38,45 Q28,48 27,59 Q33,62 37,58 Q41,51 38,45 Z"],["sdelt","M30,47 Q24,52 24,63 L27,64 Q27,54 33,49 Z"],
+  ["ubk","M41,57 L48,63 L52,80 L42,73 Z"],["lats","M40,75 Q36,97 44,118 L56,112 L54,85 L46,77 Z"],["lbk","M54,100 L59.5,100 L59.5,130 L52,130 Q51,115 54,100 Z"],
+  ["triceps","M25,64 Q22,78 25,92 Q29,95 32,90 Q34,77 32,64 Q28,61 25,64 Z"],["forearms","M23,101 Q19,118 20,134 L25,136 Q30,118 30,103 Z"],["abductors","M40,122 Q38,128 41,133 L51,128 Q46,121 40,122 Z"],
+  ["glutes","M41,128 Q40,143 48,151 Q57,151 59.5,143 L59.5,131 Q50,125 41,128 Z"],["hams","M42,153 Q40,173 45,194 L55,194 Q58,173 57,153 Z"],["adductors","M57,153 L59.5,153 L59.5,177 L57,177 Z"],
+  ["calves","M44,202 Q41,220 47,236 L53,236 Q56,220 54,202 Q49,198 44,202 Z"]]};
+function bodySide(side,lvl){const col=v=>v>=0.999?"var(--bad)":v>0?`color-mix(in srgb,var(--bad) ${Math.round(22+v*62)}%,var(--mm-off))`:"var(--mm-off)";
+  const half=`<g class="mmsil">${MBASE}</g>`+MSHP[side].map(([id,d])=>`<path d="${d}" fill="${col(lvl[id]||0)}"><title>${MNAME[id]}${lvl[id]>=0.999?" · primary":lvl[id]>0?" · worked":""}</title></path>`).join("");
+  return `<svg viewBox="0 0 120 260" role="img" aria-label="${side} view muscle map"><g>${half}</g><g transform="translate(120,0) scale(-1,1)">${half}</g></svg>`}
+const mmLvl=m=>{const l={};(m.s||[]).forEach(id=>l[id]=0.45);(m.p||[]).forEach(id=>l[id]=1);return l};
+const mmLegend=(a,b)=>`<div class="mmlegend"><span><i style="background:var(--bad)"></i>${a}</span><span><i style="background:color-mix(in srgb,var(--bad) 50%,var(--mm-off))"></i>${b}</span></div>`;
+function mm3d(lvl){return `<div class="mmbox"><div class="mm3d" data-ang="0"><div class="mmcard"><div class="mmface">${bodySide("front",lvl)}<span>Front</span></div><div class="mmface back">${bodySide("back",lvl)}<span>Back</span></div></div></div>
+  <div class="row" style="justify-content:center;gap:10px;margin-top:6px"><button type="button" class="btn sm ghost" data-mmflip>Turn around</button><span class="muted" style="font-size:11.5px">or drag the body</span></div></div>`}
+const mmPair=lvl=>`<div class="mmpair"><figure>${bodySide("front",lvl)}<figcaption>Front</figcaption></figure><figure>${bodySide("back",lvl)}<figcaption>Back</figcaption></figure></div>`;
+function muscleLoad(ws){const L={};ws.forEach(w=>(w.ex||[]).forEach(e=>{const n=(e.sets||[]).filter(s=>s.k!=="w"&&(s.done!==false)).length;if(!n)return;const m=musclesOf(e.n);m.p.forEach(id=>L[id]=(L[id]||0)+n);m.s.forEach(id=>L[id]=(L[id]||0)+n*0.5)}));return L}
+function weekHeat(){const from=addD(today(),-6),L=muscleLoad(Object.values(S.workouts).filter(w=>w.date>=from));if(!Object.keys(L).length)return "";
+  const lvl={};Object.keys(L).forEach(k=>lvl[k]=Math.min(1,L[k]/12));
+  return mmPair(lvl)+`<div class="mmlegend"><span>fewer sets</span><span class="mmgrad"></span><span>12+ sets</span></div>`}
+function workoutHeat(w){const L=muscleLoad([w]),mx=Math.max(1,...Object.values(L)),lvl={};Object.keys(L).forEach(k=>lvl[k]=Math.max(0.3,L[k]/mx));return mmPair(lvl)}
+document.addEventListener("pointerdown",e=>{const el=e.target.closest(".mm3d");if(!el)return;const card=el.querySelector(".mmcard"),a0=+el.dataset.ang||0,x0=e.clientX;let a=a0;card.classList.add("drag");try{el.setPointerCapture(e.pointerId)}catch{}
+  const mv=ev=>{a=a0+(ev.clientX-x0)*0.9;card.style.transform=`rotateY(${a}deg)`};
+  const up=()=>{el.removeEventListener("pointermove",mv);card.classList.remove("drag");const s=Math.round(a/180)*180;el.dataset.ang=s;card.style.transform=`rotateY(${s}deg)`};
+  el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up,{once:true});el.addEventListener("pointercancel",up,{once:true})});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mmflip]");if(!b)return;const el=b.closest(".mmbox").querySelector(".mm3d"),a=(+el.dataset.ang||0)+180;el.dataset.ang=a;el.querySelector(".mmcard").style.transform=`rotateY(${a}deg)`});
 
 /* ================= boot ================= */
 setSync("", cache?"Offline copy":"Loading");
